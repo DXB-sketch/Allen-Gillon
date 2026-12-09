@@ -58,7 +58,7 @@ const HERO_PHOTOS = [
 // three sizes, set in three lines (the fourth field starts a line), so the
 // list reads as a letterpress bill rather than a row of tags.
 const VENUES = [
-  ["Serenity Cafe", "l", "r", true],
+  ["Solander Bowls", "l", "r", true],
   ["Sunset Pier Cafe", "m", "b"],
   ["Cafe 191", "m", "r"],
   ["Coffee Club", "s", "b", true],
