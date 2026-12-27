@@ -178,7 +178,7 @@ selects one. Until then that block stays empty on purpose.
 
 ## Implementation note (current build)
 A Next.js App Router app built with vinext and served by one Cloudflare Worker on
-both hosts (allengillon.com and other.allengillon.com; routing in lib/sites.mjs and
+every host (allengillon.com, kidsbooks4u.com and annsartroom.com; routing in lib/sites.mjs and
 proxy.ts). The (main) and (other) route groups each have a layout with the site's
 mast, footer and metadata. Styles are app/site.css and app/illustrations.css plus
 per-route CSS next to each page. The shared player (components/Player.jsx, the

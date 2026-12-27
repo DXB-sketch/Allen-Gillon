@@ -4,6 +4,7 @@ import { test, expect } from "@playwright/test";
 // same dev server and proxy.ts treats it as the other host (no redirects).
 const port = Number(process.env.SITE_DEV_PORT || 3001);
 const OTHER = `http://other.localhost:${port}`;
+const ART = `http://art.localhost:${port}`;
 const MAIN = `http://localhost:${port}`;
 
 test.describe("other.localhost", () => {
@@ -14,7 +15,7 @@ test.describe("other.localhost", () => {
     await page.waitForLoadState("networkidle");
     await page.goto(`${OTHER}/`);
     await page.waitForLoadState("networkidle");
-    await expect(page).toHaveTitle(/Allen Gillon/);
+    await expect(page).toHaveTitle(/Kids Books 4 U/);
     const nav = page.getByRole("navigation", { name: "Site" });
     const home = nav.getByRole("link", { name: "Home", exact: true });
     await expect(home).toHaveAttribute("aria-current", "page");
@@ -40,7 +41,7 @@ test.describe("other.localhost", () => {
     const doorways = page.locator(".doorways > a");
     await expect(doorways).toHaveCount(3);
     await expect(doorways.nth(0)).toHaveAttribute("href", "/books");
-    await expect(doorways.nth(1)).toHaveAttribute("href", "/anns-art");
+    await expect(doorways.nth(1)).toHaveAttribute("href", `${ART}/`);
     await expect(doorways.nth(2)).toHaveAttribute("href", "/biography");
     // Cross-site links point at the local counterpart after hydration.
     await expect(page.locator(".sideboard-back a")).toHaveAttribute("href", `${MAIN}/`);
@@ -50,8 +51,8 @@ test.describe("other.localhost", () => {
 
   test("the sideboard canonical keeps its trailing slash", async ({ request }) => {
     const html = await (await request.get(`${OTHER}/`)).text();
-    expect(html).toContain('<link rel="canonical" href="https://other.allengillon.com/"/>');
-    expect(html).toContain('<meta property="og:url" content="https://other.allengillon.com/"/>');
+    expect(html).toContain('<link rel="canonical" href="https://kidsbooks4u.com/"/>');
+    expect(html).toContain('<meta property="og:url" content="https://kidsbooks4u.com/"/>');
   });
 
   test("server-rendered cross-site links never point at production locally", async ({ request }) => {
@@ -67,29 +68,21 @@ test.describe("other.localhost", () => {
 test.describe("POST /api/reviews", () => {
   // resolveRequest ignores the method, so this sends real POSTs through
   // proxy.ts and the route handler with each production Host header.
-  // While the other site is down (OTHER_SITE_OFFLINE in lib/sites.mjs) the
-  // production other host, and main-host links into it, go to the main home.
-  test("the Host header reaches proxy.ts (control: GET /books on main goes home while other is down)", async ({ request }) => {
-    const response = await request.get(`${MAIN}/books`, {
-      headers: { host: `allengillon.com:${port}` },
-      maxRedirects: 0,
-    });
-    expect(response.status()).toBe(302);
-    expect(response.headers()["location"]).toBe("https://allengillon.com/");
-  });
-
-  test("other.allengillon.com is taken down: every request goes to the main home", async ({ request }) => {
-    for (const path of ["/", "/books", "/api/reviews"]) {
-      const response = await request.get(`${MAIN}${path}`, {
-        headers: { host: `other.allengillon.com:${port}` },
-        maxRedirects: 0,
-      });
-      expect(response.status(), path).toBe(302);
-      expect(response.headers()["location"], path).toBe("https://allengillon.com/");
+  test("each production host sends other sites' pages to their own address, in one 301", async ({ request }) => {
+    for (const [host, path, location] of [
+      ["allengillon.com", "/books", "https://kidsbooks4u.com/books"],
+      ["allengillon.com", "/anns-art", "https://annsartroom.com/"],
+      ["other.allengillon.com", "/", "https://kidsbooks4u.com/"],
+      ["other.allengillon.com", "/anns-art/ann-1", "https://annsartroom.com/anns-art/ann-1"],
+      ["www.annsartroom.com", "/", "https://annsartroom.com/"],
+    ]) {
+      const response = await request.get(`${MAIN}${path}`, { headers: { host: `${host}:${port}` }, maxRedirects: 0 });
+      expect(response.status(), `${host}${path}`).toBe(301);
+      expect(response.headers()["location"], `${host}${path}`).toBe(location);
     }
   });
 
-  for (const host of ["allengillon.com", "localhost", "other.localhost"]) {
+  for (const host of ["allengillon.com", "kidsbooks4u.com", "annsartroom.com", "localhost", "other.localhost"]) {
     test(`is not a redirect with Host: ${host}`, async ({ request }) => {
       const response = await request.post(`${MAIN}/api/reviews`, {
         headers: { host: `${host}:${port}` },
@@ -110,5 +103,20 @@ test.describe("localhost (main)", () => {
     await expect(nav.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(nav.locator("a[data-cross-site]")).toHaveCount(0);
     await expect(page.locator("html")).toHaveAttribute("data-site", "main");
+  });
+});
+
+test.describe("art.localhost", () => {
+  test("the gallery is the home page, and its nav stays on the art site", async ({ page }) => {
+    await page.goto(`${ART}/`, { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("data-site", "art");
+    await expect(page).toHaveTitle(/^Ann's Art Room/);
+    const nav = page.getByRole("navigation", { name: "Site" });
+    await expect(nav.getByRole("link", { name: "Paintings", exact: true })).toHaveAttribute("aria-current", "page");
+    await nav.getByRole("link", { name: "Delivery", exact: true }).click();
+    await expect(page).toHaveURL(`${ART}/delivery`);
+    await nav.getByRole("link", { name: "Paintings", exact: true }).click();
+    await expect(page).toHaveURL(`${ART}/`);
+    await expect(page.locator(".artgrid")).toBeVisible();
   });
 });

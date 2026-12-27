@@ -1,7 +1,7 @@
 import NotFoundContent from "../../components/NotFoundContent";
 
 // notFound() thrown by a page in this group (the gated legal routes on main,
-// a bad /anns-art/[id] or /read/[slug] on other) renders here, inside the
+// a bad /read/[slug] on other, a bad /anns-art/[id] on art) renders here, inside the
 // group layout, so the site's own mast, the one <main id="main"> and the
 // footer are already around it. Unmatched URLs render app/global-not-found.jsx.
 //
@@ -12,7 +12,7 @@ import NotFoundContent from "../../components/NotFoundContent";
 // they get global-not-found and the other-site chrome.
 // No robots entry: vinext already adds <meta name="robots" content="noindex"> to 404s.
 export const metadata = {
-  title: { absolute: "Page not found · Allen Gillon" },
+  title: { absolute: "Page not found · Kids Books 4 U" },
 };
 
 export default function NotFound() {

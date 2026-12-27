@@ -1,4 +1,3 @@
-import Link from "next/link";
 import CrossSiteLink from "../../../components/CrossSiteLink";
 import TimelessCurtain from "../../../components/illustrations/TimelessCurtain";
 import TimelessGibson from "../../../components/illustrations/TimelessGibson";
@@ -15,7 +14,7 @@ export const metadata = pageMetadata("other", "/biography");
 // Steakout video's upload date is unknown.
 const JSON_LD = breadcrumbs([{ name: "Home", url: "/" }, { name: "Timeless Duo" }], "other");
 
-// Timeless (/biography) on other.allengillon.com. The eras are laid out as
+// Timeless (/biography) on kidsbooks4u.com. The eras are laid out as
 // scenes: a large Dynalight year in the outer margin, the text at the
 // measure, and photos held by scrapbook corners that bleed off alternating
 // sides. Every photo and the video render once. The Matthew Allen 5 scene
@@ -132,7 +131,7 @@ export default function BiographyPage() {
             <p className="scene-year">Today</p>
             <div className="scene-text">
               <h2 id="era-timeless">Timeless Duo</h2>
-              <p>Allen and Ann remain close to their three now-married children. Allen still plays the Trini Lopez Gibson he bought in Parramatta in 1967. Ann sings lead and plays piano. She also paints; you can see <Link prefetch={false} href="/anns-art">Ann&rsquo;s art here</Link>. As Timeless Duo, they enjoy playing for diners around Bribie Island. You can <CrossSiteLink site="main" path="/hire">book them here</CrossSiteLink>.</p>
+              <p>Allen and Ann remain close to their three now-married children. Allen still plays the Trini Lopez Gibson he bought in Parramatta in 1967. Ann sings lead and plays piano. She also paints; you can see <CrossSiteLink site="art" path="/">Ann&rsquo;s art here</CrossSiteLink>. As Timeless Duo, they enjoy playing for diners around Bribie Island. You can <CrossSiteLink site="main" path="/hire">book them here</CrossSiteLink>.</p>
               <figure className="scene-video">
                 <video
                   controls
@@ -214,7 +213,7 @@ export default function BiographyPage() {
             </p>
             <p>
               Ann also paints. You can see her work on{" "}
-              <Link prefetch={false} href="/anns-art">Ann&rsquo;s Art Room</Link>.
+              <CrossSiteLink site="art" path="/">Ann&rsquo;s Art Room</CrossSiteLink>.
             </p>
             <p>
               Their album together is <CrossSiteLink site="main" path="/music#misty">Misty</CrossSiteLink>. To have

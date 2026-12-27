@@ -1,14 +1,15 @@
-// Builds the 1200x630 Open Graph images for both hosts, plus a manifest.
+// Builds the 1200x630 Open Graph images for every host, plus a manifest.
 //
 //   node scripts/build-og.mjs
 //
 // Output:
 //   public/og/main/<route-slug>.jpg          one per main page (home, hire, music, ...)
 //   public/og/main/music/<album>.jpg         one per album, from its own cover
-//   public/og/other/<route-slug>.jpg         one per other page (home, biography, books, ...)
-//   public/og/other/anns-art/<id>.jpg        one per painting, from its own photograph
+//   public/og/other/<route-slug>.jpg         one per kidsbooks4u.com page (home, biography, books)
+//   public/og/art/<route-slug>.jpg           one per annsartroom.com page (home, delivery)
+//   public/og/art/anns-art/<id>.jpg          one per painting, from its own photograph
 //   public/og/other/read/<slug>.jpg          one per story, play and textbook, from its cover page
-//   content/og-images.json                   { main: { route: {url,width,height,alt} }, other: {...} }
+//   content/og-images.json                   { main: { route: {url,width,height,alt} }, other: {...}, art: {...} }
 //
 // The Workers runtime has no filesystem, so pages import content/og-images.json
 // statically (see lib/og.mjs). Titles are set in Times New Roman through
@@ -26,7 +27,7 @@ const W = 1200;
 const H = 630;
 const QUALITY = 80;
 const FONT = "'Times New Roman', Times, 'Liberation Serif', serif";
-const HOST_LABEL = { main: "allengillon.com", other: "other.allengillon.com" };
+const HOST_LABEL = { main: "allengillon.com", other: "kidsbooks4u.com", art: "annsartroom.com" };
 /* /og/* is cached for a year as immutable, so a book whose cover changes gets
    a new file name: bump its number here. (2026-10-02: the Chime Time series
    numbers were changed on these four covers.) */
@@ -58,10 +59,13 @@ const MAIN_PAGES = [
 ];
 
 const OTHER_PAGES = [
-  { route: "/", slug: "home", title: "Allen Gillon", subtitle: "Stories, Timeless Duo and Ann's Art Room" },
+  { route: "/", slug: "home", title: "Kids Books 4 U", subtitle: "Stories, plays and textbooks by Allen Gillon" },
   { route: "/biography", slug: "biography", title: "Timeless Duo", subtitle: "Ann and Allen Gillon, a life in music since 1967" },
   { route: "/books", slug: "books", title: "Stories", subtitle: "Stories, plays and textbooks by Allen Gillon" },
-  { route: "/anns-art", slug: "anns-art", title: "Ann's Art Room", subtitle: "Original paintings. Free delivery in Australia" },
+];
+
+const ART_PAGES = [
+  { route: "/", slug: "home", title: "Ann's Art Room", subtitle: "Original paintings. Free delivery in Australia" },
   { route: "/delivery", slug: "delivery", title: "Delivery and payment", subtitle: "Ann Gillon's original paintings" },
 ];
 
@@ -182,7 +186,7 @@ async function textJpeg(card) {
 
 // ---------------------------------------------------------------------------
 
-const manifest = { main: {}, other: {} };
+const manifest = { main: {}, other: {}, art: {} };
 let bytes = 0;
 let count = 0;
 
@@ -209,12 +213,15 @@ for (const album of ALBUMS) {
 for (const page of OTHER_PAGES) {
   await emit("other", page.route, `${page.slug}.jpg`, await textJpeg({ site: "other", ...page }), `${page.title}. ${page.subtitle}`);
 }
+for (const page of ART_PAGES) {
+  await emit("art", page.route, `${page.slug}.jpg`, await textJpeg({ site: "art", ...page }), `${page.title}. ${page.subtitle}`);
+}
 for (const art of artworks) {
   const image = art.images?.[0];
   if (!image) continue;
   const note = art.availability === "available" ? "Original painting by Ann Gillon" : "Painting by Ann Gillon";
-  const buf = await imageCard({ site: "other", title: art.title, subtitle: note, source: image.src });
-  await emit("other", `/anns-art/${art.id}`, `anns-art/${art.id}.jpg`, buf, `${art.title}, a painting by Ann Gillon`);
+  const buf = await imageCard({ site: "art", title: art.title, subtitle: note, source: image.src });
+  await emit("art", `/anns-art/${art.id}`, `anns-art/${art.id}.jpg`, buf, `${art.title}, a painting by Ann Gillon`);
 }
 for (const book of books()) {
   const subtitle = SECTION_LABEL[book.section] || "By Allen Gillon";

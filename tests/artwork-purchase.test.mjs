@@ -17,7 +17,7 @@ import {
 // passes paintingAction(art, stripePaymentLink(`art-${id}`)) to PurchaseLink
 // ("Buy this painting") or to one "Enquire about this painting" link.
 
-const routeSource = await readFile(new URL("../app/(other)/anns-art/[id]/page.jsx", import.meta.url), "utf8");
+const routeSource = await readFile(new URL("../app/(art)/anns-art/[id]/page.jsx", import.meta.url), "utf8");
 
 // PaintingDetail is JSX, which Node cannot import directly: bundle it with
 // react-dom/server (esbuild, already installed by the build toolchain) into a

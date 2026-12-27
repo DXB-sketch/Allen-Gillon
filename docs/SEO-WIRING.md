@@ -40,7 +40,7 @@ the orchestrator makes the changes below. Each one is small.
 
 ## Wiring status (overhaul, integration pass 2026-10-01)
 
-Every page on both hosts is wired. The integration pass closed the last gaps:
+Every page on every host is wired. The integration pass closed the last gaps:
 
 - `/read/[slug]` uses `generateReadMetadata` and `/read/[slug]/text` uses
   `generateReadTextMetadata`. The hand-written metadata in both pages is gone.
@@ -60,7 +60,7 @@ Every page on both hosts is wired. The integration pass closed the last gaps:
 - `/books` renders a Book node for all 12 titles. The old filter only let
   status "free" through, so it dropped every play (status "preview"). The
   three textbooks are free and public (W4), and each carries its PDF.
-- `/delivery` (`pageMetadata("other", "/delivery")`, wired by W7) and the
+- `/delivery` (`pageMetadata("art", "/delivery")`, wired by W7) and the
   legal pages (`pageMetadata("main", ...)`) now also render their breadcrumbs.
   The legal pages stay 404 until `content/legal.config.json` is published.
 - `e2e/seo.spec.mjs` now checks every `/read` route, the story and textbook
@@ -114,11 +114,11 @@ export const metadata = pageMetadata("main", "/hire");
 | `app/(other)/other-home/page.jsx` | `export const metadata = pageMetadata("other", "/");` (delete the local CANONICAL constant and the metadata block; the helper clears metadataBase itself) |
 | `app/(other)/biography/page.jsx` | `export const metadata = pageMetadata("other", "/biography");` |
 | `app/(other)/books/page.jsx` | `export const metadata = pageMetadata("other", "/books");` |
-| `app/(other)/anns-art/page.jsx` | `export const metadata = pageMetadata("other", "/anns-art");` |
-| `app/(other)/delivery/page.jsx` | `export const metadata = pageMetadata("other", "/delivery");` (this also gives /delivery its description) |
+| `app/(art)/anns-art/page.jsx` | `export const metadata = pageMetadata("art", "/");` |
+| `app/(art)/delivery/page.jsx` | `export const metadata = pageMetadata("art", "/delivery");` (this also gives /delivery its description) |
 | `app/(other)/read/[slug]/page.jsx` | `export const generateMetadata = generateReadMetadata;` (import `generateReadMetadata`, and delete the old function) |
 | `app/(other)/read/[slug]/text/page.jsx` (W4) | `export const generateMetadata = generateReadTextMetadata;` |
-| `app/(other)/anns-art/[id]/page.jsx` (W5) | `export const generateMetadata = generateArtworkMetadata;` |
+| `app/(art)/anns-art/[id]/page.jsx` (W5) | `export const generateMetadata = generateArtworkMetadata;` |
 | `app/comments/page.jsx` | `export async function generateMetadata() { return pageMetadata(siteForHost((await headers()).get("host")), "/comments"); }` and `export const viewport = hostViewport();` (import both from `lib/seo.mjs`). /comments sits outside both group layouts, so without the viewport line it has no theme-color. This is noindex, follow. |
 | `app/dev/**` and any placeholder page | `export const metadata = noindexMetadata({ title: "..." });` |
 
@@ -137,8 +137,8 @@ Notes:
 - **Dynamic routes.** Books and paintings are generated from
   `content/books.config.json` and `content/artworks.mjs`, so nothing needs editing.
 - I checked the wiring on the built Worker for `/`, `/hire`, the other host's
-  home, `/read/little-ray` and `/comments` on both hosts. Each rendered the
-  expected title, description, canonical (including `https://other.allengillon.com/`
+  home, `/read/little-ray` and `/comments` on every host. Each rendered the
+  expected title, description, canonical (including `https://kidsbooks4u.com/`
   with its trailing slash), Open Graph image, twitter card, icons and robots.
   I then reverted those page edits.
 
@@ -161,9 +161,9 @@ Never add Review, AggregateRating, FAQPage or Event types.
 | other `/books` | `collectionPage(books.map(b => ({ url: `/read/${b.slug}`, name: b.title, image: `/books/${b.slug}/p001.webp` })), { url: "/books", name: "Stories, plays and textbooks", site: "other" })` |
 | other `/read/[slug]` | `[book({ ...entry, cover: `/books/${slug}/p001.webp`, audio }), breadcrumbs([{ name: "Home", url: "/" }, { name: "Stories", url: "/books" }, { name: entry.title }], "other")]`. This replaces the hand-built `jsonLd` object now in the page. For audio, stories pass `{ src: storyAudio[slug] }`; plays with a recording pass `{ src: "/audio/school-play-previews/<slug>.mp3", preview: true }`. Pass `downloadUrl` for stories and textbooks only. |
 | other `/read/[slug]/text` | `breadcrumbs([..., { name: entry.title, url: `/read/${slug}` }, { name: "Text" }], "other")` |
-| other `/anns-art` | `collectionPage(artworks.map(a => ({ url: `/anns-art/${a.id}`, name: a.title, image: a.images[0]?.src })), { url: "/anns-art", name: "Ann Gillon's paintings", site: "other" })` |
-| other `/anns-art/[id]` | `[artwork(art), breadcrumbs([{ name: "Home", url: "/" }, { name: "Ann Gillon", url: "/anns-art" }, { name: art.title }], "other")]`. Works for sale get Product, Offer, shipping and return policy, sold by Ann. Enquiry-only works get VisualArtwork only. |
-| other `/delivery` | `breadcrumbs([{ name: "Home", url: "/" }, { name: "Ann Gillon", url: "/anns-art" }, { name: "Delivery and payment" }], "other")` |
+| art `/` | `collectionPage(artworks.map(a => ({ url: `/anns-art/${a.id}`, name: a.title, image: a.images[0]?.src })), { url: "/", name: "Ann Gillon's paintings", site: "art" })` |
+| art `/anns-art/[id]` | `[artwork(art), breadcrumbs([{ name: "Ann's Art Room", url: "/" }, { name: art.title }], "art")]`. Works for sale get Product, Offer, shipping and return policy, sold by Ann. Enquiry-only works get VisualArtwork only. |
+| art `/delivery` | `breadcrumbs([{ name: "Ann's Art Room", url: "/" }, { name: "Delivery and payment" }], "art")` |
 | `/comments` | none (noindex) |
 
 ## Checks after wiring
@@ -175,6 +175,6 @@ Never add Review, AggregateRating, FAQPage or Event types.
 - On the built Worker (`SITE_DEV_PORT=4820 npm run start:vinext`):
   ```sh
   curl -s -H "Host: allengillon.com" http://127.0.0.1:4820/robots.txt
-  curl -s -H "Host: other.allengillon.com" http://127.0.0.1:4820/sitemap.xml | grep -c "<url>"
-  curl -s -H "Host: other.allengillon.com" http://127.0.0.1:4820/ | grep -o '<link rel="canonical"[^>]*>'
+  curl -s -H "Host: kidsbooks4u.com" http://127.0.0.1:4820/sitemap.xml | grep -c "<url>"
+  curl -s -H "Host: kidsbooks4u.com" http://127.0.0.1:4820/ | grep -o '<link rel="canonical"[^>]*>'
   ```

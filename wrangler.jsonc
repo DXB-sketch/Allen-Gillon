@@ -16,6 +16,23 @@
       "custom_domain": true
     },
     {
+      "pattern": "kidsbooks4u.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.kidsbooks4u.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "annsartroom.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.annsartroom.com",
+      "custom_domain": true
+    },
+    // The old address of kidsbooks4u.com: redirects only (lib/sites.mjs).
+    {
       "pattern": "other.allengillon.com",
       "custom_domain": true
     }

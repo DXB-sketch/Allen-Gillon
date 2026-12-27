@@ -12,9 +12,9 @@ export default defineConfig(({ command }) => ({
       ? { "process.env.SITE_DEV_PORT": JSON.stringify(String(Number(process.env.SITE_DEV_PORT) || 3001)) }
       : {},
   server: {
-    // Both hosts work locally: localhost (main) and other.localhost (other).
+    // Every site works locally: localhost (main), other.localhost and art.localhost.
     // The production host names are allowed so Host-header checks reach proxy.ts.
-    allowedHosts: [".localhost", "allengillon.com", ".allengillon.com"],
+    allowedHosts: [".localhost", ".allengillon.com", ".kidsbooks4u.com", ".annsartroom.com"],
   },
   plugins: [
     vinext({

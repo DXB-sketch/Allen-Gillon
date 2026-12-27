@@ -1,9 +1,9 @@
-// Builds the "AG" monogram icon set for both hosts.
+// Builds the "AG" monogram icon set for every host.
 //
 //   node scripts/build-icons.mjs
 //
 // Writes, per host, into public/icons/main/ (red-led) and public/icons/other/
-// (blue-led):
+// and public/icons/art/ (blue-led):
 //   icon.svg, favicon.ico (16/32/48), icon-192.png, icon-512.png,
 //   icon-maskable-512.png, apple-icon-180.png, manifest.webmanifest
 //
@@ -17,7 +17,8 @@ import { PALETTE, ROOT, monogramSvg } from "./brand-art.mjs";
 
 const HOSTS = {
   main: { name: "Allen Gillon", shortName: "Allen Gillon", description: "Allen Gillon, guitarist on Bribie Island: bookings, albums and original songs." },
-  other: { name: "Allen Gillon", shortName: "Allen Gillon", description: "Allen Gillon's personal side: Stories, Timeless Duo and Ann's Art Room." },
+  other: { name: "Kids Books 4 U", shortName: "Kids Books 4 U", description: "Stories, school plays and classroom textbooks by Allen Gillon." },
+  art: { name: "Ann's Art Room", shortName: "Ann's Art Room", description: "Original paintings by Ann Gillon of Bribie Island." },
 };
 
 async function png(svg, size) {

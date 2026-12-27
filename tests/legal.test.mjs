@@ -34,11 +34,13 @@ test("the repo ships with the legal pages unpublished until sign-off", () => {
 test("footer legal links are hidden on both sites while unpublished", () => {
   assert.deepEqual(legalLinks("main", UNPUBLISHED), []);
   assert.deepEqual(legalLinks("other", UNPUBLISHED), []);
+  assert.deepEqual(legalLinks("art", UNPUBLISHED), []);
 });
 
 test("flipping the flag shows the footer legal links: local on main, absolute to main on other", () => {
   const main = legalLinks("main", PUBLISHED);
   const other = legalLinks("other", PUBLISHED);
+  assert.deepEqual(legalLinks("art", PUBLISHED), other);
   assert.deepEqual(main.map((l) => l.path), LEGAL_PATHS);
   assert.deepEqual(other.map((l) => l.path), LEGAL_PATHS);
   assert.ok(main.every((l) => l.crossSite === false && l.site === "main"));
@@ -61,7 +63,8 @@ test("unpublished legal routes are not redirected on either host, so both 404", 
     assert.equal(resolveRequest("allengillon.com", path, opts).action, "next", `allengillon.com${path}`);
     // other: rewritten to a path with no route, so global-not-found renders
     // the 404 with the the other site chrome.
-    assert.deepEqual(resolveRequest("other.allengillon.com", path, opts), { site: "other", action: "rewrite", pathname: MISSING_PATH });
+    assert.deepEqual(resolveRequest("kidsbooks4u.com", path, opts), { site: "other", action: "rewrite", pathname: MISSING_PATH });
+    assert.deepEqual(resolveRequest("annsartroom.com", path, opts), { site: "art", action: "rewrite", pathname: MISSING_PATH });
   }
 });
 
@@ -69,12 +72,14 @@ test("published legal routes render on main and move from other to main", () => 
   for (const path of LEGAL_PATHS) {
     const opts = { env: PROD, legalPublished: isLegalPublished(PUBLISHED) };
     assert.deepEqual(resolveRequest("allengillon.com", path, opts), { site: "main", action: "next" });
-    assert.deepEqual(resolveRequest("other.allengillon.com", path, opts), {
-      site: "other",
-      action: "redirect",
-      status: 301,
-      location: `https://allengillon.com${path}`,
-    });
+    for (const [site, host] of [["other", "kidsbooks4u.com"], ["art", "annsartroom.com"]]) {
+      assert.deepEqual(resolveRequest(host, path, opts), {
+        site,
+        action: "redirect",
+        status: 301,
+        location: `https://allengillon.com${path}`,
+      });
+    }
   }
 });
 

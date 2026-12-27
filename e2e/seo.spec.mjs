@@ -20,13 +20,15 @@ const port = Number(process.env.SITE_DEV_PORT || 3001);
 const HOSTS = {
   main: `http://localhost:${port}`,
   other: `http://other.localhost:${port}`,
+  art: `http://art.localhost:${port}`,
 };
-const ORIGIN = { main: "https://allengillon.com", other: "https://other.allengillon.com" };
-const SITE_NAME = { main: "Allen Gillon", other: "Allen Gillon" };
+const ORIGIN = { main: "https://allengillon.com", other: "https://kidsbooks4u.com", art: "https://annsartroom.com" };
+const SITE_NAME = { main: "Allen Gillon", other: "Kids Books 4 U", art: "Ann's Art Room" };
 // axe runs on every page this wiring touched (one painting page stands for all).
 const SAMPLE = {
   main: ["/", "/hire", "/music", "/reviews", "/shows", "/comments"],
-  other: ["/", "/biography", "/books", "/anns-art", `/anns-art/${artworks[0].id}`, "/comments"],
+  other: ["/", "/biography", "/books", "/comments"],
+  art: ["/", `/anns-art/${artworks[0].id}`, "/delivery", "/comments"],
 };
 
 const TEXT_SECTIONS = ["childrens", "teaching"];
@@ -36,10 +38,11 @@ const ROUTES = {
     ...(legalConfig.published === true ? ["/privacy", "/terms", "/accessibility"] : []),
   ],
   other: [
-    "/", "/biography", "/books", "/anns-art", ...artworks.map((a) => `/anns-art/${a.id}`), "/delivery", "/comments",
+    "/", "/biography", "/books", "/comments",
     ...bookIndex.map((b) => `/read/${b.slug}`),
     ...bookIndex.filter((b) => TEXT_SECTIONS.includes(b.section)).map((b) => `/read/${b.slug}/text`),
   ],
+  art: ["/", ...artworks.map((a) => `/anns-art/${a.id}`), "/delivery", "/comments"],
 };
 const NOINDEX = new Set(["/comments"]);
 const FORBIDDEN = ["Review", "AggregateRating", "FAQPage", "Event"];
@@ -114,7 +117,7 @@ for (const [site, base] of Object.entries(HOSTS)) {
         for (const a of albums) expect(a.offers.price).toBe("0.00");
         for (const route of ["/hire", "/reviews", "/shows"]) expect(types(await nodes(route))).toContain("BreadcrumbList");
         expect(types(await nodes("/"))).not.toContain("BreadcrumbList");
-      } else {
+      } else if (site === "other") {
         const books = await nodes("/books");
         expect(types(books)).toContain("CollectionPage");
         // A Book node for every title readable here: stories and textbooks
@@ -146,9 +149,11 @@ for (const [site, base] of Object.entries(HOSTS)) {
             expect((await request.get(`${base}/read/${b.slug}/text`)).status()).toBe(404);
           }
         }
-        expect(types(await nodes("/delivery"))).toContain("BreadcrumbList");
-        expect(types(await nodes("/anns-art"))).toContain("CollectionPage");
         expect(types(await nodes("/biography"))).toContain("BreadcrumbList");
+        expect(types(await nodes("/"))).not.toContain("BreadcrumbList");
+      } else {
+        expect(types(await nodes("/delivery"))).toContain("BreadcrumbList");
+        expect(types(await nodes("/"))).toContain("CollectionPage");
         const forSale = artworks.find((a) => a.availability === "available");
         const art = await nodes(`/anns-art/${forSale.id}`);
         expect(types(art)).toContain("VisualArtwork+Product");
@@ -189,9 +194,9 @@ for (const [site, base] of Object.entries(HOSTS)) {
   });
 }
 
-// One test over both hosts, so titles, descriptions and canonicals must be
-// unique across the two sites, not only within each.
-test("every route on both hosts has complete, unique metadata and clean JSON-LD", async ({ request }) => {
+// One test over every host, so titles, descriptions and canonicals must be
+// unique across the sites, not only within each.
+test("every route on every host has complete, unique metadata and clean JSON-LD", async ({ request }) => {
   test.setTimeout(480_000);
   const seen = { title: new Map(), description: new Map(), canonical: new Map() };
   const problems = [];

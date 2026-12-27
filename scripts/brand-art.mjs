@@ -71,9 +71,9 @@ for (const [name, hex] of Object.entries(PALETTE)) {
   if (hex === "#000000" || hex === "#ffffff") throw new Error(`palette token ${name} resolved to ${hex}`);
 }
 
-/** Lead ink and second (misregistered) ink per host. Red leads main, blue leads other. */
+/** Lead ink and second (misregistered) ink per host. Red leads main, blue leads other and art. */
 export function inksFor(site) {
-  return site === "other"
+  return site !== "main"
     ? { lead: PALETTE.blue, second: PALETTE.red }
     : { lead: PALETTE["red-deep"], second: PALETTE.blue };
 }

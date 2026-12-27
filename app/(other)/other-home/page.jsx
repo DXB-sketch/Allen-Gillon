@@ -10,11 +10,11 @@ import { pageMetadata } from "../../../lib/seo.mjs";
 import { pageSrcSet } from "../../../lib/books.mjs";
 import "./other-home.css";
 
-// "The sideboard": the home page of other.allengillon.com. It is served at "/"
+// "The sideboard": the home page of kidsbooks4u.com. It is served at "/"
 // through the proxy rewrite; /other-home itself returns 301 to "/".
 //
 // pageMetadata clears metadataBase for "/", so the canonical keeps its
-// trailing slash (https://other.allengillon.com/). No page JSON-LD: the
+// trailing slash (https://kidsbooks4u.com/). No page JSON-LD: the
 // layout's site graph covers the home page.
 export const metadata = pageMetadata("other", "/");
 
@@ -31,7 +31,7 @@ const FACING_SRCSET = pageSrcSet("little-ray", 1, 1000);
 const PAGE_SIZES = "(min-width: 820px) 16vw, calc(50vw - 16px)";
 
 // Three objects standing on one drawn sideboard, each a single link: an open
-// Chime Time Stories book, a framed painting of Ann's, and a 1968 photo held
+// Chime Time Stories book, a framed painting of Ann's (to annsartroom.com), and a 1968 photo held
 // in an album mount by photo corners. The pictures are decoration inside the
 // link (alt=""); the label text names the link.
 export default function OtherHome() {
@@ -40,8 +40,8 @@ export default function OtherHome() {
       {/* React hoists this into <head>. */}
       <link rel="preload" as="image" href={LCP} imageSrcSet={LCP_SRCSET} imageSizes={PAGE_SIZES} fetchPriority="high" />
       <header className="sideboard-head">
-        <h1 className="script">Allen Gillon</h1>
-        <p>Allen and Ann&rsquo;s creative side</p>
+        <h1 className="script">Kids Books 4 U</h1>
+        <p>Stories, plays and textbooks by Allen Gillon</p>
       </header>
 
       <div className="doorways">
@@ -60,7 +60,7 @@ export default function OtherHome() {
           <SideboardShelf className="doorway-shelf" draw />
         </Link>
 
-        <Link prefetch={false} className="doorway doorway-frame" href="/anns-art">
+        <CrossSiteLink className="doorway doorway-frame" site="art" path="/">
           <span className="doorway-label">
             <span className="doorway-title">Ann&rsquo;s Art Room</span>
             <span className="doorway-sub">Ann&rsquo;s original paintings</span>
@@ -81,7 +81,7 @@ export default function OtherHome() {
             <SideboardFrame className="frame-drawing" />
           </span>
           <SideboardShelf className="doorway-shelf" draw />
-        </Link>
+        </CrossSiteLink>
 
         <Link prefetch={false} className="doorway doorway-photo" href="/biography">
           <span className="doorway-label">

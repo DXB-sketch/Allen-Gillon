@@ -8,6 +8,7 @@ import {
   IDS,
   MAIN,
   OTHER,
+  ART,
   artwork,
   book,
   bookingService,
@@ -54,6 +55,7 @@ function everything() {
   return [
     websiteSchema("main"),
     websiteSchema("other"),
+    websiteSchema("art"),
     personAllen(),
     personAnn(),
     timelessGroup(),
@@ -65,7 +67,7 @@ function everything() {
     storyNode,
     textbookNode,
     ...artworks.map(artwork),
-    collectionPage([{ url: "/anns-art/x", name: "X", image: "/images/x.webp" }], { url: "/anns-art", name: "Ann Gillon", site: "other" }),
+    collectionPage([{ url: "/anns-art/x", name: "X", image: "/images/x.webp" }], { url: "/", name: "Ann Gillon", site: "art" }),
     breadcrumbs([{ name: "Stories", url: "/books" }, { name: "Little Ray" }], "other"),
     videoObject({ name: "Masquerade", thumbnailUrl: "/images/x.jpg", uploadDate: "2024-05-01", contentUrl: "/videos/timeless-masquerade.mp4" }),
   ].filter(Boolean);
@@ -90,7 +92,7 @@ test("websiteSchema: one WebSite per host with the right names", () => {
   assert.equal(main.name, "Allen Gillon");
   assert.equal(other["@id"], IDS.otherWebsite);
   assert.equal(other.url, `${OTHER}/`);
-  assert.equal(other.name, "Allen Gillon");
+  assert.equal(other.name, "Kids Books 4 U");
   assert.equal(main.inLanguage, "en-AU");
   assert.equal(main.publisher["@id"], IDS.allen);
   assert.equal(other.publisher["@id"], IDS.allen);
@@ -114,7 +116,7 @@ test("personAllen and personAnn: contact email, locality only, cross-host sameAs
   assert.ok(allen.sameAs.some((u) => u.startsWith(OTHER)), "Allen's sameAs points at the other host");
   assert.deepEqual(allen.subjectOf.map((s) => s["@id"]).sort(), [IDS.mainWebsite, IDS.otherWebsite].sort());
   assert.equal(ann.name, "Ann Gillon");
-  assert.ok(ann["@id"].startsWith(OTHER));
+  assert.ok(ann["@id"].startsWith(ART));
   assert.ok(ann.sameAs.includes("https://www.facebook.com/artbyanngillon"));
   assert.equal(allen.spouse["@id"], IDS.ann);
   assert.equal(ann.spouse["@id"], IDS.allen);
@@ -216,10 +218,10 @@ test("book: never an ISBN", () => {
 test("artwork: VisualArtwork + Product sold by Ann, free AU shipping, no change-of-mind returns", () => {
   const a = artwork(forSale);
   assert.deepEqual(a["@type"], ["VisualArtwork", "Product"]);
-  assert.equal(a.url, `${OTHER}/anns-art/${forSale.id}`);
+  assert.equal(a.url, `${ART}/anns-art/${forSale.id}`);
   assert.equal(a.creator["@id"], IDS.ann);
   assert.equal(a.artform, "Painting");
-  assert.ok(a.image.every((u) => u.startsWith(`${OTHER}/images/art/`)));
+  assert.ok(a.image.every((u) => u.startsWith(`${ART}/images/art/`)));
   assert.equal(a.offers["@type"], "Offer");
   assert.equal(a.offers.price, (forSale.priceCents / 100).toFixed(2));
   assert.equal(a.offers.priceCurrency, "AUD");
@@ -254,15 +256,15 @@ test("artwork: enquiry-only works have no Offer", () => {
 
 test("collectionPage: ItemList with absolute URLs", () => {
   const items = artworks.slice(0, 3).map((art) => ({ url: `/anns-art/${art.id}`, name: art.title, image: art.images[0].src }));
-  const page = collectionPage(items, { url: "/anns-art", name: "Ann Gillon's art", site: "other" });
+  const page = collectionPage(items, { url: "/", name: "Ann Gillon's art", site: "art" });
   assert.equal(page["@type"], "CollectionPage");
-  assert.equal(page.url, `${OTHER}/anns-art`);
-  assert.equal(page.isPartOf["@id"], IDS.otherWebsite);
+  assert.equal(page.url, `${ART}/`);
+  assert.equal(page.isPartOf["@id"], IDS.artWebsite);
   assert.equal(page.mainEntity["@type"], "ItemList");
   assert.equal(page.mainEntity.numberOfItems, 3);
   assert.equal(page.mainEntity.itemListElement[0].position, 1);
-  assert.equal(page.mainEntity.itemListElement[2].url, `${OTHER}/anns-art/${artworks[2].id}`);
-  assert.ok(page.mainEntity.itemListElement[0].image.startsWith(OTHER));
+  assert.equal(page.mainEntity.itemListElement[2].url, `${ART}/anns-art/${artworks[2].id}`);
+  assert.ok(page.mainEntity.itemListElement[0].image.startsWith(ART));
   // Nodes from the other builders work as items too.
   const fromNodes = collectionPage([musicAlbum(album)], { url: "/music", name: "Albums" });
   assert.equal(fromNodes.mainEntity.itemListElement[0].url, `${MAIN}/music#thats-the-time`);
@@ -316,7 +318,7 @@ test("every URL is absolute https on an allengillon.com host, schema.org or Face
     for (const [k, v] of Object.entries(obj)) {
       if (typeof v !== "string" || k === "@context") continue;
       if (/^(https?:)?\/\//.test(v) || v.startsWith("/")) {
-        assert.match(v, /^https:\/\/((other\.)?allengillon\.com|schema\.org|www\.facebook\.com)\//, `${path}.${k} = ${v}`);
+        assert.match(v, /^https:\/\/(allengillon\.com|kidsbooks4u\.com|annsartroom\.com|schema\.org|www\.facebook\.com)\//, `${path}.${k} = ${v}`);
       }
     }
   });
@@ -336,7 +338,7 @@ test("@id cross-references resolve to defined nodes across both hosts", () => {
   for (const [id, path] of refs) assert.ok(defined.has(id), `unresolved @id ${id} at ${path}`);
 
   // Main points at other and other points at main.
-  const mainIds = siteGraph("main").flatMap((n) => JSON.stringify(n).match(/https:\/\/other\.allengillon\.com[^"]*/g) || []);
+  const mainIds = siteGraph("main").flatMap((n) => JSON.stringify(n).match(/https:\/\/kidsbooks4u\.com[^"]*/g) || []);
   const otherIds = siteGraph("other").flatMap((n) => JSON.stringify(n).match(/https:\/\/allengillon\.com[^"]*/g) || []);
   assert.ok(mainIds.length > 0, "main graph references the other host");
   assert.ok(otherIds.length > 0, "other graph references the main host");
@@ -345,6 +347,7 @@ test("@id cross-references resolve to defined nodes across both hosts", () => {
 test("siteGraph: layout graphs per host", () => {
   assert.deepEqual(siteGraph("main").map((n) => n["@type"]), ["WebSite", "Person", "Service"]);
   assert.deepEqual(siteGraph("other").map((n) => n["@type"]), ["WebSite", "Person", "Person", "MusicGroup"]);
+  assert.deepEqual(siteGraph("art").map((n) => n["@type"]), ["WebSite", "Person", "Person"]);
 });
 
 test("jsonLdScript: escapes </script> and friends, graphs arrays", () => {

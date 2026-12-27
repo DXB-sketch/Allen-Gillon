@@ -32,7 +32,7 @@ import { LEGAL_PATHS, SITES, faviconPath, resolveRequest } from "../lib/sites.mj
 import { artworks } from "../lib/art-catalog.mjs";
 import { playLinksCurrent } from "../lib/storefront.mjs";
 
-const SITE_KEYS = ["main", "other"];
+const SITE_KEYS = ["main", "other", "art"];
 const everyRoute = SITE_KEYS.flatMap((site) => allRoutes(site).map((route) => ({ site, route })));
 const publicFile = (path) => new URL(`../public${path}`, import.meta.url);
 
@@ -50,7 +50,11 @@ test("the route list covers every book, text route and painting", () => {
     assert.ok(other.has(`/read/${b.slug}`), b.slug);
     assert.equal(other.has(`/read/${b.slug}/text`), b.section !== "plays", `${b.slug} text route`);
   }
-  for (const art of artworks) assert.ok(other.has(`/anns-art/${art.id}`), art.id);
+  const art = new Set(allRoutes("art"));
+  for (const { id } of artworks) {
+    assert.ok(art.has(`/anns-art/${id}`), id);
+    assert.ok(!other.has(`/anns-art/${id}`), `${id} is not on other`);
+  }
   assert.ok(!other.has("/other-home"), "/other-home is a 301 and is not a route of its own");
 });
 
@@ -95,7 +99,8 @@ test("canonicals are absolute, on the right host and unique", () => {
     seen.add(canonical);
   }
   assert.equal(canonicalUrl("main", "/"), "https://allengillon.com/");
-  assert.equal(canonicalUrl("other", "/"), "https://other.allengillon.com/");
+  assert.equal(canonicalUrl("art", "/"), "https://annsartroom.com/");
+  assert.equal(canonicalUrl("other", "/"), "https://kidsbooks4u.com/");
 });
 
 test("legal pages are canonical on main only", () => {
@@ -124,11 +129,11 @@ test("pageMetadata carries Open Graph, the twitter card and absolute titles", ()
 
   const home = pageMetadata("other", "/");
   assert.equal(home.metadataBase, null, "the home page keeps its trailing-slash canonical");
-  assert.equal(home.openGraph.siteName, "Allen Gillon");
-  assert.equal(home.openGraph.images[0].url, "https://other.allengillon.com/og/other/home.jpg");
+  assert.equal(home.openGraph.siteName, "Kids Books 4 U");
+  assert.equal(home.openGraph.images[0].url, "https://kidsbooks4u.com/og/other/home.jpg");
 
-  const art = pageMetadata("other", `/anns-art/${artworks[0].id}`);
-  assert.match(art.openGraph.images[0].url, new RegExp(`/og/other/anns-art/${artworks[0].id}\\.jpg$`));
+  const art = pageMetadata("art", `/anns-art/${artworks[0].id}`);
+  assert.match(art.openGraph.images[0].url, new RegExp(`/og/art/anns-art/${artworks[0].id}\\.jpg$`));
 });
 
 test("every OG image a page uses exists in public/", () => {
@@ -162,11 +167,11 @@ test("dynamic route helpers", async () => {
   const play = BOOKS.find((b) => b.section === "plays");
   const story = BOOKS.find((b) => b.section === "childrens");
   const textbook = BOOKS.find((b) => b.section === "teaching");
-  assert.equal(readMetadata(play.slug).alternates.canonical, `https://other.allengillon.com/read/${play.slug}`);
+  assert.equal(readMetadata(play.slug).alternates.canonical, `https://kidsbooks4u.com/read/${play.slug}`);
   assert.match(readMetadata(play.slug).description, /A\$10/);
   assert.deepEqual(readTextMetadata(play.slug), {}, "plays have no text route");
   assert.ok(hasTextRoute(story) && hasTextRoute(textbook));
-  assert.equal(readTextMetadata(story.slug).alternates.canonical, `https://other.allengillon.com/read/${story.slug}/text`);
+  assert.equal(readTextMetadata(story.slug).alternates.canonical, `https://kidsbooks4u.com/read/${story.slug}/text`);
   assert.deepEqual(readMetadata("no-such-book"), {});
   assert.deepEqual(artworkMetadata("no-such-art"), {});
 
@@ -178,7 +183,7 @@ test("dynamic route helpers", async () => {
 
 test("painting descriptions give the price only for works that are for sale", () => {
   for (const art of artworks) {
-    const { description } = routeMeta("other", `/anns-art/${art.id}`);
+    const { description } = routeMeta("art", `/anns-art/${art.id}`);
     const forSale = art.availability === "available" && art.priceCents > 0;
     assert.equal(/A\$\d+ with free delivery/.test(description), forSale, `${art.id}: ${description}`);
     assert.ok(description.startsWith(art.title), art.id);
@@ -186,7 +191,7 @@ test("painting descriptions give the price only for works that are for sale", ()
 });
 
 test("fitTitle and fitDescription", () => {
-  assert.equal(fitTitle("Short", "other"), "Short · Allen Gillon");
+  assert.equal(fitTitle("Short", "other"), "Short · Kids Books 4 U");
   const long = "A".repeat(50);
   assert.equal(fitTitle(long, "main"), long);
   const text = fitDescription("x".repeat(140), ["one two three.", "four five six seven eight."]);
@@ -228,12 +233,13 @@ test("play snippets match the play gate, and the /anns-art range is the for-sale
   }
   const sale = artworks.filter((a) => a.availability === "available" && Number(a.priceCents) > 0).map((a) => a.priceCents / 100);
   const range = `A$${Math.min(...sale)} to A$${Math.max(...sale)}`;
-  assert.ok(routeMeta("other", "/anns-art").description.includes(`Prices from ${range},`));
+  assert.ok(routeMeta("art", "/").description.includes(`Prices from ${range},`));
 });
 
 test("robots.txt: Disallow /api/ and the host's own sitemap, nothing else", () => {
   assert.equal(robotsTxt("main"), "User-agent: *\nDisallow: /api/\n\nSitemap: https://allengillon.com/sitemap.xml\n");
-  assert.equal(robotsTxt("other"), "User-agent: *\nDisallow: /api/\n\nSitemap: https://other.allengillon.com/sitemap.xml\n");
+  assert.equal(robotsTxt("art"), "User-agent: *\nDisallow: /api/\n\nSitemap: https://annsartroom.com/sitemap.xml\n");
+  assert.equal(robotsTxt("other"), "User-agent: *\nDisallow: /api/\n\nSitemap: https://kidsbooks4u.com/sitemap.xml\n");
   for (const site of SITE_KEYS) {
     const directives = robotsTxt(site).split("\n").filter((l) => /^(dis)?allow:/i.test(l));
     assert.deepEqual(directives, ["Disallow: /api/"]);
@@ -243,6 +249,7 @@ test("robots.txt: Disallow /api/ and the host's own sitemap, nothing else", () =
 test("sitemaps list only each host's own indexable pages", () => {
   const main = sitemapEntries("main", { legalPublished: false }).map((e) => e.url);
   const other = sitemapEntries("other", { legalPublished: false }).map((e) => e.url);
+  const art = sitemapEntries("art", { legalPublished: false }).map((e) => e.url);
   assert.deepEqual(main, [
     "https://allengillon.com/",
     "https://allengillon.com/hire",
@@ -251,28 +258,31 @@ test("sitemaps list only each host's own indexable pages", () => {
     "https://allengillon.com/shows",
   ]);
   for (const url of main) assert.ok(url.startsWith("https://allengillon.com/"));
-  for (const url of other) assert.ok(url.startsWith("https://other.allengillon.com/"));
-  for (const url of [...main, ...other]) {
+  for (const url of other) assert.ok(url.startsWith("https://kidsbooks4u.com/"));
+  for (const url of art) assert.ok(url.startsWith("https://annsartroom.com/"));
+  for (const url of [...main, ...other, ...art]) {
     assert.ok(!/\/comments|\/other-home|\/api\//.test(url), url);
   }
   // Every entry is a route this host owns (not redirected by host routing).
-  for (const url of [...main, ...other]) {
+  for (const url of [...main, ...other, ...art]) {
     const { host, pathname } = new URL(url);
-    assert.equal(resolveRequest(host, pathname, { env: { NODE_ENV: "production" } }).action, pathname === "/" && host.startsWith("other.") ? "rewrite" : "next", url);
+    assert.equal(resolveRequest(host, pathname, { env: { NODE_ENV: "production" } }).action, pathname === "/" && host !== "allengillon.com" ? "rewrite" : "next", url);
   }
 });
 
-test("the other sitemap has every book, story and textbook text route and painting", () => {
+test("the other and art sitemaps have every book, text route and painting", () => {
   const urls = new Set(sitemapEntries("other").map((e) => e.url));
-  for (const path of ["/", "/biography", "/books", "/anns-art", "/delivery"]) {
-    assert.ok(urls.has(`https://other.allengillon.com${path}`), path);
+  for (const path of ["/", "/biography", "/books"]) {
+    assert.ok(urls.has(`https://kidsbooks4u.com${path}`), path);
   }
   for (const b of BOOKS) {
-    assert.ok(urls.has(`https://other.allengillon.com/read/${b.slug}`), b.slug);
-    assert.equal(urls.has(`https://other.allengillon.com/read/${b.slug}/text`), b.section !== "plays", `${b.slug}/text`);
+    assert.ok(urls.has(`https://kidsbooks4u.com/read/${b.slug}`), b.slug);
+    assert.equal(urls.has(`https://kidsbooks4u.com/read/${b.slug}/text`), b.section !== "plays", `${b.slug}/text`);
   }
-  for (const art of artworks) assert.ok(urls.has(`https://other.allengillon.com/anns-art/${art.id}`), art.id);
-  assert.equal(urls.size, 5 + BOOKS.length + BOOKS.filter((b) => b.section !== "plays").length + artworks.length);
+  assert.equal(urls.size, 3 + BOOKS.length + BOOKS.filter((b) => b.section !== "plays").length);
+  const art = new Set(sitemapEntries("art").map((e) => e.url));
+  for (const path of ["/", "/delivery", ...artworks.map((a) => `/anns-art/${a.id}`)]) assert.ok(art.has(`https://annsartroom.com${path}`), path);
+  assert.equal(art.size, 2 + artworks.length);
 });
 
 test("legal pages join the main sitemap only once published", () => {
@@ -286,8 +296,8 @@ test("legal pages join the main sitemap only once published", () => {
 });
 
 test("sitemap image entries point at real files", () => {
-  const entries = [...sitemapEntries("main"), ...sitemapEntries("other")];
-  const art = sitemapEntries("other").find((e) => e.url.endsWith(`/anns-art/${artworks[0].id}`));
+  const entries = SITE_KEYS.flatMap((site) => sitemapEntries(site));
+  const art = sitemapEntries("art").find((e) => e.url.endsWith(`/anns-art/${artworks[0].id}`));
   assert.equal(art.images.length, artworks[0].images.length);
   for (const entry of entries) {
     for (const src of entry.images) {
@@ -303,21 +313,22 @@ test("sitemap image entries point at real files", () => {
 test("sitemap.xml is well formed and differs per host", () => {
   const main = sitemapXml("main");
   const other = sitemapXml("other");
+  const art = sitemapXml("art");
   assert.notEqual(main, other);
-  for (const xml of [main, other]) {
+  for (const xml of [main, other, art]) {
     assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
     assert.ok(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
     assert.equal((xml.match(/<url>/g) || []).length, (xml.match(/<\/url>/g) || []).length);
     assert.ok(!/&(?!amp;|lt;|gt;|quot;|apos;)/.test(xml), "unescaped ampersand");
   }
-  assert.ok(other.includes("<image:loc>https://other.allengillon.com/images/art/gallery/"));
+  assert.ok(art.includes("<image:loc>https://annsartroom.com/images/art/gallery/"));
   // sitemap 0.9 XSD order: <priority> comes before extension elements.
-  for (const block of other.match(/<url>[\s\S]*?<\/url>/g)) {
+  for (const block of art.match(/<url>[\s\S]*?<\/url>/g)) {
     const p = block.indexOf("<priority>");
     const i = block.indexOf("<image:image>");
     if (p >= 0 && i >= 0) assert.ok(p < i, block);
   }
-  assert.ok(!main.includes("other.allengillon.com"));
+  assert.ok(!main.includes("kidsbooks4u.com"));
 });
 
 test("the root favicon is rewritten to the host's own icon", () => {
@@ -326,8 +337,9 @@ test("the root favicon is rewritten to the host's own icon", () => {
     action: "rewrite",
     pathname: "/icons/main/favicon.ico",
   });
-  assert.equal(resolveRequest("other.allengillon.com", "/favicon.ico").pathname, "/icons/other/favicon.ico");
+  assert.equal(resolveRequest("kidsbooks4u.com", "/favicon.ico").pathname, "/icons/other/favicon.ico");
   assert.equal(resolveRequest("other.localhost:3820", "/favicon.ico").pathname, "/icons/other/favicon.ico");
+  assert.equal(resolveRequest("annsartroom.com", "/favicon.ico").pathname, "/icons/art/favicon.ico");
   assert.equal(faviconPath("main"), "/icons/main/favicon.ico");
   for (const site of SITE_KEYS) assert.ok(existsSync(publicFile(faviconPath(site))));
 });

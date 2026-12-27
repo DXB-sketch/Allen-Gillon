@@ -1,4 +1,4 @@
-// pa11y-ci config (W7): every route of both hosts, against a running dev server.
+// pa11y-ci config (W7): every route of every host, against a running dev server.
 //
 //   npm run dev:vinext                      (or: SITE_DEV_PORT=3910 npx vinext dev --port 3910)
 //   SITE_DEV_PORT=3910 npm run a11y:pa11y
@@ -14,6 +14,8 @@ const path = require("node:path");
 const port = Number(process.env.SITE_DEV_PORT || 3001);
 const MAIN = `http://localhost:${port}`;
 const OTHER = `http://other.localhost:${port}`;
+
+const ART = `http://art.localhost:${port}`;
 
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, file), "utf8"));
 const legal = readJson("content/legal.config.json");
@@ -43,15 +45,14 @@ const otherRoutes = [
   "/",
   "/biography",
   "/books",
-  "/anns-art",
-  `/anns-art/${SAMPLE_PAINTING}`,
-  "/delivery",
   "/comments",
   ...books.map((b) => `/read/${b.slug}`),
   // The plain-text routes of the stories and textbooks (plays are preview only).
   ...books.filter((b) => b.status === "free").map((b) => `/read/${b.slug}/text`),
   NOT_FOUND,
 ];
+
+const artRoutes = ["/", `/anns-art/${SAMPLE_PAINTING}`, "/delivery", "/comments", NOT_FOUND];
 
 module.exports = {
   defaults: {
@@ -73,5 +74,5 @@ module.exports = {
       args: ["--no-sandbox"],
     },
   },
-  urls: [...mainRoutes.map((r) => `${MAIN}${r}`), ...otherRoutes.map((r) => `${OTHER}${r}`)],
+  urls: [...mainRoutes.map((r) => `${MAIN}${r}`), ...otherRoutes.map((r) => `${OTHER}${r}`), ...artRoutes.map((r) => `${ART}${r}`)],
 };

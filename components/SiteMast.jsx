@@ -11,8 +11,8 @@ export default function SiteMast({ site = "main" }) {
   const pathname = usePathname();
   const links = NAV[site] || NAV.main;
   const home = links[0];
-  // Main links to the other site only from the bottom of its home page.
-  const cross = site === "other" ? CROSS_LINK.other : null;
+  // Main links to the other sites only from its footer.
+  const cross = site === "main" ? null : CROSS_LINK[site];
   const isHome = isCurrentNav(home, pathname);
   return (
     <header className={`mast${isHome ? " home-mast" : ""}`} data-site={site}>

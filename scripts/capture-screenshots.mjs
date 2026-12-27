@@ -29,14 +29,14 @@ export const SHOTS = [
   { host: "other", path: "/read/melting-pot", name: "read_melting-pot" },
   { host: "other", path: "/read/little-ray/text", name: "read_little-ray_text" },
   { host: "other", path: "/read/practice-in-communication-book-1", name: "read_practice-in-communication-book-1" },
-  { host: "other", path: "/anns-art", name: "anns-art" },
-  { host: "other", path: "/anns-art/ann-426502619623139", name: "anns-art_painting" },
-  { host: "other", path: "/delivery", name: "delivery" },
+  { host: "art", path: "/", name: "anns-art" },
+  { host: "art", path: "/anns-art/ann-426502619623139", name: "anns-art_painting" },
+  { host: "art", path: "/delivery", name: "delivery" },
   { host: "other", path: "/comments", name: "other-comments" },
   { host: "other", path: "/no-such-page", name: "other-not-found" },
 ];
 
-const origin = (host) => (host === "other" ? `http://other.localhost:${port}` : `http://localhost:${port}`);
+const origin = (host) => (host !== "main" ? `http://${host}.localhost:${port}` : `http://localhost:${port}`);
 
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch();

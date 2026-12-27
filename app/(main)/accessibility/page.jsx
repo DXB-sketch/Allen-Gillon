@@ -31,7 +31,7 @@ export default function AccessibilityPage() {
         <div className="prose measure">
           <h2>Our aim</h2>
           <p>
-            This statement covers allengillon.com and other.allengillon.com. We aim to meet the Web
+            This statement covers allengillon.com, kidsbooks4u.com and annsartroom.com. We aim to meet the Web
             Content Accessibility Guidelines (WCAG) 2.2 at level AA, and to go further where it helps older readers.
           </p>
 

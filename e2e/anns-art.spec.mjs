@@ -2,29 +2,29 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { artworks } from "../lib/art-catalog.mjs";
 
-// W5 Ann's art on other.allengillon.com: counted checks, the hallway and the
+// W5 Ann's art on annsartroom.com: counted checks, the hallway and the
 // index, the painting dialog and its views, keyboard only, reduced motion.
 
 const port = Number(process.env.SITE_DEV_PORT || 3001);
-const OTHER = `http://other.localhost:${port}`;
+const ART = `http://art.localhost:${port}`;
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const macaws = artworks.find((a) => a.title === "Blue Macaws");
 
 async function fetchHtml(request, path) {
-  const res = await request.get(`${OTHER}${path}`, { headers: { host: `other.localhost:${port}` } });
+  const res = await request.get(`${ART}${path}`, { headers: { host: `art.localhost:${port}` } });
   expect(res.status(), path).toBe(200);
   return res.text();
 }
 // The wall is ready for clicks once hydrated: the view toggle only renders then.
-async function openWall(page, path = "/anns-art") {
-  await page.goto(`${OTHER}${path}`);
+async function openWall(page, path = "/") {
+  await page.goto(`${ART}${path}`);
   await expect(page.locator(".wall-toggle")).toBeVisible();
 }
 const mainOf = (html) => (html.match(/<main[\s\S]*<\/main>/) || [""])[0];
 
 test.describe("counted checks", () => {
-  test("the /anns-art index HTML has 0 Buy this painting and 0 View 1", async ({ request }) => {
-    const html = await fetchHtml(request, "/anns-art");
+  test("the gallery HTML has 0 Buy this painting and 0 View 1", async ({ request }) => {
+    const html = await fetchHtml(request, "/");
     expect(html.split("Buy this painting").length - 1).toBe(0);
     expect(html.split("View 1").length - 1).toBe(0);
     expect(html).not.toContain("Original painting<");
@@ -105,7 +105,7 @@ test.describe("hallway", () => {
     await page.keyboard.press("Enter");
     const dialog = page.locator("dialog.painting-dialog");
     await expect(dialog).toBeVisible();
-    await expect(page).toHaveURL(`${OTHER}/anns-art/${art.id}`);
+    await expect(page).toHaveURL(`${ART}/anns-art/${art.id}`);
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(art.title);
     await expect(dialog.locator("a", { hasText: /Buy this painting|Enquire about this painting/ })).toHaveCount(1);
     // A strict trap: Tab and Shift+Tab wrap inside the dialog and never
@@ -119,7 +119,7 @@ test.describe("hallway", () => {
     expect(results.violations).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
-    await expect(page).toHaveURL(`${OTHER}/anns-art`);
+    await expect(page).toHaveURL(`${ART}/`);
     await expect(links.nth(2)).toBeFocused();
   });
 
@@ -127,32 +127,32 @@ test.describe("hallway", () => {
     await openWall(page);
     await page.locator(".work-link").first().click();
     await expect(page.locator("dialog.painting-dialog")).toBeVisible();
-    await expect(page).toHaveURL(`${OTHER}/anns-art/${artworks[0].id}`);
+    await expect(page).toHaveURL(`${ART}/anns-art/${artworks[0].id}`);
     await page.goBack();
     await expect(page.locator("dialog.painting-dialog")).toBeHidden();
-    await expect(page).toHaveURL(`${OTHER}/anns-art`);
+    await expect(page).toHaveURL(`${ART}/`);
     await expect(page.locator(".wall-toggle")).toHaveText("See every painting at once");
     // Forward opens it again, so the address and the screen agree.
     await page.goForward();
-    await expect(page).toHaveURL(`${OTHER}/anns-art/${artworks[0].id}`);
+    await expect(page).toHaveURL(`${ART}/anns-art/${artworks[0].id}`);
     await expect(page.locator("dialog.painting-dialog")).toBeVisible();
     await expect(page.locator("dialog.painting-dialog h2")).toHaveText(artworks[0].title);
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog.painting-dialog")).toBeHidden();
-    await expect(page).toHaveURL(`${OTHER}/anns-art`);
+    await expect(page).toHaveURL(`${ART}/`);
   });
 
   test("arriving by a nav link (client-side) also shows the hallway, with no console errors", async ({ page }) => {
     const errors = [];
     page.on("console", (msg) => { if (msg.type() === "error") errors.push(msg.text()); });
-    for (const from of ["/", "/books"]) {
-      await page.goto(`${OTHER}${from}`);
+    for (const from of ["/delivery", "/comments"]) {
+      await page.goto(`${ART}${from}`);
       await page.waitForLoadState("networkidle");
       const navigations = [];
       const onRequest = (req) => { if (req.isNavigationRequest()) navigations.push(req.url()); };
       page.on("request", onRequest);
-      await page.locator('header a[href="/anns-art"]').first().click();
-      await expect(page).toHaveURL(`${OTHER}/anns-art`);
+      await page.locator('header nav a[href="/"]').first().click();
+      await expect(page).toHaveURL(`${ART}/`);
       await expect(page.locator(".wall-toggle")).toHaveText("See every painting at once");
       expect(await page.evaluate(() => document.documentElement.classList.contains("art-hall"))).toBe(true);
       await expect(page.locator(".hall-controls")).toBeVisible();
@@ -160,7 +160,7 @@ test.describe("hallway", () => {
       expect(navigations, `${from}: a client-side visit`).toEqual([]);
     }
     // And back from a painting page by its "All of Ann's paintings" link.
-    await page.goto(`${OTHER}/anns-art/${artworks[0].id}`);
+    await page.goto(`${ART}/anns-art/${artworks[0].id}`);
     await page.waitForLoadState("networkidle");
     await page.locator(".back-link").click();
     await expect(page.locator(".wall-toggle")).toHaveText("See every painting at once");
@@ -246,7 +246,7 @@ test.describe("touch", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
   test("view arrows are always visible and a swipe changes the view", async ({ page }) => {
-    await page.goto(`${OTHER}/anns-art/${macaws.id}`);
+    await page.goto(`${ART}/anns-art/${macaws.id}`);
     const stage = page.locator(".views-stage");
     await expect(page.getByRole("button", { name: "Next view" })).toHaveCSS("opacity", "1");
     await expect(page.locator(".views-count")).toHaveText(`View 1 of ${macaws.images.length}`);

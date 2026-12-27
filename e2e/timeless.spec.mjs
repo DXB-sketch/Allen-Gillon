@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-// W5 Timeless (/biography on other.allengillon.com).
+// W5 Timeless (/biography on kidsbooks4u.com).
 const port = Number(process.env.SITE_DEV_PORT || 3001);
 const URL = `http://other.localhost:${port}/biography`;
 

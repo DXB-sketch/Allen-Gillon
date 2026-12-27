@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { isLocalHost, OTHER_SITE_OFFLINE, resolveRequest, runtimeEnv } from "./lib/sites.mjs";
+import { isLocalHost, resolveRequest, runtimeEnv } from "./lib/sites.mjs";
 import legal from "./content/legal.config.json";
 import { mediaAssetPath, serveMedia } from "./lib/media-range.mjs";
 
-// Host routing for allengillon.com and other.allengillon.com.
+// Host routing for allengillon.com, kidsbooks4u.com and annsartroom.com.
 // All rules live in lib/sites.mjs resolveRequest(); this file only applies them.
 // vinext 1.0.0-beta.12 loads proxy.ts (Next 16 convention) in dev and in the
 // built Worker; see CLOUDFLARE.md.
@@ -31,7 +31,6 @@ export async function proxy(request: NextRequest) {
     // unknown hosts are sent to production; see isPreviewEnv().
     env: runtimeEnv(),
     legalPublished: legal.published === true,
-    otherOffline: OTHER_SITE_OFFLINE,
     // The scheme the visitor used. Behind Cloudflare request.url keeps it;
     // x-forwarded-proto covers any proxy that terminates TLS in front.
     protocol: request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || request.nextUrl.protocol,

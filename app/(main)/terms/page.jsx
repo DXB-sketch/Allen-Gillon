@@ -36,11 +36,11 @@ export default function TermsPage() {
           <ul>
             <li>
               <strong>Ann Gillon</strong> sells her original paintings, shown on{" "}
-              <CrossSiteLink site="other" path="/anns-art">Ann&rsquo;s Art Room</CrossSiteLink>.
+              <CrossSiteLink site="art" path="/">Ann&rsquo;s Art Room</CrossSiteLink>.
             </li>
             <li>
               <strong>Allen Gillon</strong> sells the school play scripts (PDF files) and everything else sold on
-              allengillon.com and other.allengillon.com.
+              allengillon.com and kidsbooks4u.com.
             </li>
           </ul>
           <p>
@@ -112,7 +112,7 @@ export default function TermsPage() {
             Delivery within Australia is included in the price. The checkout accepts Australian delivery addresses
             only. The painting is your responsibility once it has been delivered. If a painting sells to someone else
             at the same moment you pay, we will refund you in full. More detail is on the{" "}
-            <CrossSiteLink site="other" path="/delivery">delivery and payment page</CrossSiteLink>.
+            <CrossSiteLink site="art" path="/delivery">delivery and payment page</CrossSiteLink>.
           </p>
 
           <h2>Copyright</h2>

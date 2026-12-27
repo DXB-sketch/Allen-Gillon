@@ -82,7 +82,7 @@ test.describe("/reviews", () => {
 });
 
 test.describe("/comments", () => {
-  for (const [site, origin] of [["main", MAIN], ["other", OTHER]]) {
+  for (const [site, origin] of [["main", MAIN], ["other", OTHER], ["art", `http://art.localhost:${port}`]]) {
     test(`${site}: one filled button (SMS); back and Facebook are text links; axe clean`, async ({ page }) => {
       await page.goto(`${origin}/comments?subject=Misty`);
       const main = page.locator("main");
@@ -129,8 +129,8 @@ test.describe("other-site home: the sideboard", () => {
 
   test("keeps its metadata and uses the W6 OG image", async ({ request }) => {
     const html = await (await request.get(`${OTHER}/`)).text();
-    expect(html).toContain('<link rel="canonical" href="https://other.allengillon.com/"/>');
-    expect(html).toContain('<meta property="og:image" content="https://other.allengillon.com/og/other/home.jpg"/>');
+    expect(html).toContain('<link rel="canonical" href="https://kidsbooks4u.com/"/>');
+    expect(html).toContain('<meta property="og:image" content="https://kidsbooks4u.com/og/other/home.jpg"/>');
     expect(html).not.toContain("chinese-chimes-together.webp");
   });
 

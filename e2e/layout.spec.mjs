@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-// W3 layout gate, on both hosts.
+// W3 layout gate, on every host.
 // 1. No horizontal scroll at any tested width.
 // 2. At 1440 and 1920 the mast, the first band and the page's main content
 //    band span the viewport minus --gutter on each side (within 2px).
@@ -10,6 +10,7 @@ const port = Number(process.env.SITE_DEV_PORT || 3001);
 const HOSTS = {
   main: `http://localhost:${port}`,
   other: `http://other.localhost:${port}`,
+  art: `http://art.localhost:${port}`,
 };
 
 const WIDTHS = [320, 375, 768, 1024, 1280, 1440, 1920, 2560];
@@ -32,7 +33,9 @@ const ROUTES = {
     "/books": [".writing-head > h1", ".audiobook-list"],
     "/read/little-ray": [".pagehead > h1", ".read-reader"],
     "/read/melting-pot": [".pagehead > h1", ".read-reader"],
-    "/anns-art": [".pagehead > h1", ".artgrid"],
+  },
+  art: {
+    "/": [".pagehead > h1", ".artgrid"],
     "/delivery": [".pagehead > h1"],
   },
 };

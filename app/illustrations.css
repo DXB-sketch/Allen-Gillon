@@ -4,7 +4,7 @@
 /* Inks per site: main is red-led, other is blue-led. The wrapper .site also
    carries data-site, so this works before the html marker script runs. */
 :root,[data-site="main"]{--art-lead:var(--red);--art-second:var(--blue);}
-[data-site="other"]{--art-lead:var(--blue);--art-second:var(--red);}
+:is([data-site="other"],[data-site="art"]){--art-lead:var(--blue);--art-second:var(--red);}
 
 .two-ink{
   display:block;overflow:visible;pointer-events:none;

@@ -32,8 +32,8 @@ export default function PrivacyPage() {
         <div className="prose measure">
           <h2>Who we are</h2>
           <p>
-            This policy covers allengillon.com and other.allengillon.com. Allen Gillon runs both
-            websites from Bribie Island, Queensland. Ann Gillon sells her paintings through other.allengillon.com. In this
+            This policy covers allengillon.com, kidsbooks4u.com and annsartroom.com. Allen Gillon runs all three
+            websites from Bribie Island, Queensland. Ann Gillon sells her paintings through annsartroom.com. In this
             policy &ldquo;we&rdquo; means Allen and Ann.
           </p>
           <p>
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
           </p>
           <h3>Visiting the websites</h3>
           <p>
-            Cloudflare hosts both websites. Like any web host, it processes your IP address, browser details and the
+            Cloudflare hosts all three websites. Like any web host, it processes your IP address, browser details and the
             pages you ask for, to deliver the pages and protect the sites from attack. We keep short-lived technical
             logs so that faults can be found and fixed. We do not use analytics or advertising tools, and we do not
             build a profile of you.

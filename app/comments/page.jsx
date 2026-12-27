@@ -6,7 +6,7 @@ import "./comments.css";
 import { defaultReturnTo, safeReturnTo, siteForHost } from "../../lib/sites.mjs";
 import { hostViewport, pageMetadata } from "../../lib/seo.mjs";
 
-// Served on both hosts. The host decides the mast, footer, title and which
+// Served on every host. The host decides the mast, footer, title and which
 // pages "Back to" may return to. lib/seo.mjs marks /comments noindex, follow.
 export async function generateMetadata() {
   return pageMetadata(siteForHost((await headers()).get("host")), "/comments");
@@ -21,7 +21,7 @@ export default async function CommentsPage({ searchParams }) {
   const subject = typeof query.subject === "string" ? query.subject.slice(0, 300) : "";
   const returnTo = safeReturnTo(site, query.returnTo);
   const fellBack = returnTo === defaultReturnTo(site) && query.returnTo !== returnTo;
-  const fallbackLabel = site === "other" ? "Stories" : "MA5";
+  const fallbackLabel = { main: "MA5", other: "Stories", art: "Ann\u2019s paintings" }[site];
   const returnLabel = fellBack
     ? fallbackLabel
     : typeof query.returnLabel === "string"

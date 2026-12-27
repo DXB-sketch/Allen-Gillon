@@ -2,7 +2,7 @@ import SiteChrome from "../../components/SiteChrome";
 import { jsonLdProps, siteGraph } from "../../lib/schema.mjs";
 import { hostMetadata, hostViewport } from "../../lib/seo.mjs";
 
-// Site-wide metadata for other.allengillon.com (Stories, Timeless Duo and Ann's Art Room):
+// Site-wide metadata for kidsbooks4u.com (Stories and Timeless Duo):
 // metadataBase, title template, the blue-led icon set and manifest, Open
 // Graph defaults and the twitter card. Each page adds its own title,
 // description and canonical with pageMetadata("other", route) from

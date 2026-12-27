@@ -2,17 +2,18 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 
-// W7 accessibility and legal, on both hosts of the dev server. The reader
+// W7 accessibility and legal, on every host of the dev server. The reader
 // (/read/**) belongs to W4 and is not covered here.
 const port = Number(process.env.SITE_DEV_PORT || 3001);
-const HOSTS = { main: `http://localhost:${port}`, other: `http://other.localhost:${port}` };
+const HOSTS = { main: `http://localhost:${port}`, other: `http://other.localhost:${port}`, art: `http://art.localhost:${port}` };
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const legal = JSON.parse(readFileSync(new URL("../content/legal.config.json", import.meta.url), "utf8"));
 const LEGAL_PATHS = ["/privacy", "/terms", "/accessibility"];
 
 const ROUTES = {
   main: ["/", "/hire", "/music", "/reviews", "/shows", "/comments", ...(legal.published ? LEGAL_PATHS : [])],
-  other: ["/", "/biography", "/books", "/anns-art", "/anns-art/ann-426502619623139", "/delivery", "/comments"],
+  other: ["/", "/biography", "/books", "/comments"],
+  art: ["/", "/anns-art/ann-426502619623139", "/delivery", "/comments"],
 };
 
 const VAGUE = /^(here|click here|read more|more|learn more|find out more|this|link|this page)$/i;
@@ -76,7 +77,7 @@ for (const [site, base] of Object.entries(HOSTS)) {
         await expect(legalNav).toHaveCount(3);
         const hrefs = await legalNav.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
         for (const href of hrefs) {
-          if (site === "other") expect(href).toMatch(/^http:\/\/localhost:\d+\/(privacy|terms|accessibility)$/);
+          if (site !== "main") expect(href).toMatch(/^http:\/\/localhost:\d+\/(privacy|terms|accessibility)$/);
           else expect(href).toMatch(/^\/(privacy|terms|accessibility)$/);
         }
       }
@@ -85,7 +86,7 @@ for (const [site, base] of Object.entries(HOSTS)) {
     // 404 pages: notFound() from a page (the gated legal routes, a bad
     // /anns-art id) and an unmatched URL. Each keeps the site chrome, so the
     // skip link still lands on the one main#main.
-    const missing = [...(legal.published ? [] : LEGAL_PATHS), "/no-such-page", ...(site === "other" ? ["/anns-art/bogus"] : [])];
+    const missing = [...(legal.published ? [] : LEGAL_PATHS), "/no-such-page", ...(site === "art" ? ["/anns-art/bogus"] : [])];
     for (const path of missing) {
       test(`404 ${path}: site chrome, one main#main, working skip link, axe clean`, async ({ page }) => {
         const res = await page.goto(`${base}${path}`);

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 // W5 Home (allengillon.com/): the hero LCP image, two doorways, the venue
-// handbill, one pull-quote, the videos, and accessibility.
+// handbill, one pull-quote, and accessibility.
 
 const port = Number(process.env.SITE_DEV_PORT || 3001);
 const HOME = `http://localhost:${port}/`;
@@ -118,7 +118,7 @@ test.describe("main home", () => {
           return { text: s.textContent, rem: parseFloat(cs.fontSize) / rem, color: cs.color };
         });
       });
-      expect(venues).toHaveLength(8);
+      expect(venues).toHaveLength(10);
       const inks = await page.evaluate(() => {
         const probe = (v) => {
           const el = document.createElement("span");
@@ -179,85 +179,10 @@ test.describe("main home", () => {
     await expect(page.locator(".home-photo-captions")).not.toContainText("Sunset Pier");
   });
 
-  test("Videos: a titled band of captioned clips that load nothing until played", async ({ page, request }) => {
-    for (const width of [375, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(HOME, { waitUntil: "load" });
-      const band = page.locator("section.home-videos");
-      await expect(band.getByRole("heading", { level: 2, name: "Videos" })).toBeVisible();
-      const videos = band.locator("video");
-      expect(await videos.count()).toBeGreaterThanOrEqual(1);
-      for (const video of await videos.all()) {
-        await expect(video).toHaveAttribute("preload", "none");
-        await expect(video).toHaveAttribute("controls", "");
-        await expect(video).toHaveAttribute("playsinline", "");
-        expect((await video.getAttribute("aria-label")).length).toBeGreaterThan(20);
-        for (const url of [
-          await video.getAttribute("poster"),
-          await video.getAttribute("src"),
-          await video.locator('track[kind="captions"][srclang="en"]').getAttribute("src"),
-        ]) {
-          expect((await request.head(`http://localhost:${port}${url}`)).status(), url).toBe(200);
-        }
-        const box = await video.boundingBox();
-        expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
-        expect(box.x).toBeGreaterThanOrEqual(12);
-        expect(box.x + box.width).toBeLessThanOrEqual(width - 12);
-      }
-    }
-  });
-
-  test("Satin Doll plays in the same player when Take Five ends, then it goes back to the start", async ({ page }) => {
-    // networkidle: the player's listeners are attached once the page hydrates.
-    await page.goto(HOME, { waitUntil: "networkidle" });
-    const video = page.locator(".home-videos video");
-    const caption = page.locator(".home-video figcaption");
-    await expect(video).toHaveCount(1);
-    await expect(video).toHaveAttribute("src", "/videos/allen-take-five.mp4");
-    await expect(caption).toContainText("Take Five");
-    await expect(caption.locator(".home-video-next")).toHaveText("Next: Satin Doll");
-    await video.evaluate((el) => el.dispatchEvent(new Event("ended")));
-    await expect(video).toHaveAttribute("src", "/videos/allen-satin-doll.mp4");
-    await expect(video).toHaveAttribute("poster", "/videos/allen-satin-doll-poster.jpg");
-    await expect(video.locator("track")).toHaveAttribute("src", "/videos/allen-satin-doll.en.vtt");
-    await expect(caption).toContainText("Satin Doll");
-    await expect(caption.locator(".home-video-next")).toHaveCount(0);
-    await video.evaluate((el) => el.dispatchEvent(new Event("ended")));
-    await expect(video).toHaveAttribute("src", "/videos/allen-take-five.mp4");
-  });
-
-  test("the home page music makes way for a video and comes back when it stops", async ({ page }) => {
-    await page.goto(HOME, { waitUntil: "networkidle" });
-    const music = page.getByRole("group", { name: "Background music" }).getByRole("button");
-    // The first touch starts the music where autoplay is refused.
-    await page.locator(".home-intro").click();
-    await expect(music).toHaveText("Pause music", { timeout: 15_000 });
-    // The video's own play, pause and ended events drive the hand-over.
-    const fire = (type) => page.locator(".home-videos video").first().evaluate((el, t) => el.dispatchEvent(new Event(t)), type);
-    await fire("play");
-    await expect(music).toHaveText("Play music", { timeout: 5_000 });
-    await fire("pause");
-    await expect(music).toHaveText("Pause music", { timeout: 5_000 });
-    await fire("play");
-    await expect(music).toHaveText("Play music", { timeout: 5_000 });
-    // Take Five ending starts Satin Doll: the music stays down.
-    await fire("ended");
-    await expect(page.locator(".home-videos video")).toHaveAttribute("src", "/videos/allen-satin-doll.mp4");
-    await page.waitForTimeout(1000);
-    await expect(music).toHaveText("Play music");
-    // The last clip ending brings it back.
-    await page.locator(".home-videos video").evaluate((el) => {
-      el.pause();
-      el.dispatchEvent(new Event("ended"));
-    });
-    await expect(music).toHaveText("Pause music", { timeout: 5_000 });
-    // Turned off by the visitor: a video never turns it back on.
-    await music.click();
-    await expect(music).toHaveText("Play music", { timeout: 5_000 });
-    await fire("play");
-    await fire("pause");
-    await page.waitForTimeout(1500);
-    await expect(music).toHaveText("Play music");
+  test("the home page has no videos (Allen's request, December 2026)", async ({ page }) => {
+    await page.goto(HOME, { waitUntil: "load" });
+    await expect(page.locator("main video")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Videos" })).toHaveCount(0);
   });
 
   for (const reducedMotion of ["no-preference", "reduce"]) {

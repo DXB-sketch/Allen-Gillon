@@ -4,7 +4,6 @@ import Record from "../../components/illustrations/Record";
 import HomeUmbrella from "../../components/illustrations/HomeUmbrella";
 import HomeStar from "../../components/illustrations/HomeStar";
 import HeroPhotos from "../../components/HeroPhotos";
-import HomeVideos from "../../components/HomeVideos";
 import { pageMetadata } from "../../lib/seo.mjs";
 import "./home.css";
 
@@ -70,36 +69,6 @@ const VENUES = [
   ["Bribie Island Golf", "m", "r"],
 ];
 
-// The "Videos" band (components/HomeVideos.jsx): one player that plays these
-// in order, each starting when the one before ends. Each clip is a 720p copy
-// of the file Allen sent, with a poster frame and a captions track. The home
-// page music makes way while they play and comes back when they stop.
-// "Fly Me To The Moon" joins them here once Allen exports it as an mp4.
-const VIDEOS = [
-  {
-    src: "/videos/allen-take-five.mp4",
-    poster: "/videos/allen-take-five-poster.jpg",
-    captions: "/videos/allen-take-five.en.vtt",
-    width: 1280,
-    height: 720,
-    title: "Take Five",
-    credit: "Allen, playing live",
-    label:
-      "Allen playing Take Five live on his red Gibson. The camera moves from a venue poster reading “Allen & Ann” to Allen on stage in a black hat, then to the diners. Video, 17 seconds, captioned.",
-  },
-  {
-    src: "/videos/allen-satin-doll.mp4",
-    poster: "/videos/allen-satin-doll-poster.jpg",
-    captions: "/videos/allen-satin-doll.en.vtt",
-    width: 1280,
-    height: 720,
-    title: "Satin Doll",
-    credit: "Allen, playing live",
-    label:
-      "Allen playing Satin Doll on stage in a black hat, on his red Gibson. On-screen titles read “Satin Doll” and “Guitarist Allen Gillon”, then a close-up of his hands reads “featuring the Trini Lopez ES-335 Gibson Classic Guitar”. Video, 16 seconds, captioned.",
-  },
-];
-
 export default function Page() {
   return (
     <div className="home">
@@ -131,13 +100,6 @@ export default function Page() {
           </Link>
         </div>
       </nav>
-
-      <section className="home-videos band" aria-labelledby="home-videos-title" data-reader-skip>
-        <h2 id="home-videos-title" className="script">
-          Videos
-        </h2>
-        <HomeVideos videos={VIDEOS} />
-      </section>
 
       <section className="home-bill band" aria-labelledby="home-bill-title" data-reader-skip>
         <div className="bill">

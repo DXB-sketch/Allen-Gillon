@@ -10,29 +10,35 @@ import {
   copyrightLine,
   legalLinks,
 } from "../lib/legal.mjs";
-import { CROSS_LINK, NAV, SITES } from "../lib/sites.mjs";
+import { CROSS_LINK, NAV, SITES, siteKey } from "../lib/sites.mjs";
 
 // Links to pages on the other host, rendered as absolute <a> elements.
 const AWAY_LINKS = {
   main: [
     { site: "other", path: "/books", label: "Stories" },
     { site: "other", path: "/biography", label: "Timeless Duo" },
-    { site: "other", path: "/anns-art", label: "Ann's Art Room" },
+    { site: "art", path: "/", label: "Ann's Art Room" },
   ],
   other: [
+    { site: "art", path: "/", label: "Ann's Art Room" },
+    { site: "main", path: "/music", label: "Albums" },
+    { site: "main", path: "/hire", label: "Bookings" },
+  ],
+  art: [
+    { site: "other", path: "/books", label: "Stories" },
+    { site: "other", path: "/biography", label: "Timeless Duo" },
     { site: "main", path: "/music", label: "Albums" },
     { site: "main", path: "/hire", label: "Bookings" },
   ],
 };
 
-// The same footer on both hosts (W7): a contact block, the site links, the
+// The same footer on every host (W7): a contact block, the site links, the
 // legal links (hidden while content/legal.config.json is unpublished;
-// absolute links to the main host on other) and the copyright line.
+// absolute links to the main host elsewhere) and the copyright line.
 // Human TODO: add a tel: link beside the text link if Allen accepts calls.
 export default function SiteFooter({ site = "main" }) {
-  const key = site === "other" ? "other" : "main";
-  // Main links to the other site only from the bottom of its home page.
-  const cross = key === "other" ? CROSS_LINK.other : null;
+  const key = siteKey(site);
+  const cross = key === "main" ? null : CROSS_LINK[key];
   const legalNav = legalLinks(key, legal);
   return (
     <footer data-site={key}>
