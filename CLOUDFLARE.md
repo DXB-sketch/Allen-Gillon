@@ -17,8 +17,8 @@ One Worker serves all three sites, and one deploy updates them all:
 
 | Host | Site key | Pages |
 |---|---|---|
-| `allengillon.com` | `main` | Home, `/hire`, `/music`, `/reviews`, `/shows`, and later `/privacy`, `/terms`, `/accessibility` |
-| `kidsbooks4u.com` | `other` | Home (`app/(other)/other-home`), `/biography`, `/books`, `/read/[slug]` |
+| `allengillon.com` | `main` | Home, `/hire`, `/music`, `/biography` (Duet), `/reviews`, `/shows`, and later `/privacy`, `/terms`, `/accessibility` |
+| `kidsbooks4u.com` | `other` | Home (`app/(other)/other-home`), `/books`, `/read/[slug]` |
 | `annsartroom.com` | `art` | Home (the gallery, `app/(art)/anns-art`), `/anns-art/[id]`, `/delivery` |
 | `www.` on each | none | 301 to the bare domain |
 | `other.allengillon.com` | none | The old address of `kidsbooks4u.com` (until December 2026): 301 to the page's new address |

@@ -16,7 +16,6 @@ import { CROSS_LINK, NAV, SITES, siteKey } from "../lib/sites.mjs";
 const AWAY_LINKS = {
   main: [
     { site: "other", path: "/books", label: "Stories" },
-    { site: "other", path: "/biography", label: "Timeless Duo" },
     { site: "art", path: "/", label: "Ann's Art Room" },
   ],
   other: [
@@ -26,7 +25,6 @@ const AWAY_LINKS = {
   ],
   art: [
     { site: "other", path: "/books", label: "Stories" },
-    { site: "other", path: "/biography", label: "Timeless Duo" },
     { site: "main", path: "/music", label: "Albums" },
     { site: "main", path: "/hire", label: "Bookings" },
   ],
@@ -45,6 +43,11 @@ export default function SiteFooter({ site = "main" }) {
       <div className="footer-inner">
         <div className="footer-contact">
           <p className="fscript">{SITES[key].name}</p>
+          {key === "art" ? (
+            <p>
+              <CrossSiteLink site="main" path="/">www.allengillon.com</CrossSiteLink>
+            </p>
+          ) : null}
           <address>
             <p>{LOCALITY}</p>
             <p>

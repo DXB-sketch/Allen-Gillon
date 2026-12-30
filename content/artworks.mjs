@@ -1,8 +1,11 @@
 // Reviewed against Ann's Facebook photos on 14 September 2026.
 // Prices selected within Allen's authorised A$100–A$250 range.
+// "number" is Ann's painting number (Allen, December 2026: Blue Macaws is No. 25).
+// It belongs to the painting, so never renumber when one is added or removed.
 export const artworks = [
   {
     "id": "ann-426502619623139",
+    "number": 25,
     "title": "Blue Macaws",
     "priceCents": 22500,
     "currency": "AUD",
@@ -40,6 +43,7 @@ export const artworks = [
   },
   {
     "id": "ann-736815624413901",
+    "number": 26,
     "title": "Slip Slop Slap",
     "priceCents": 20000,
     "currency": "AUD",
@@ -59,6 +63,7 @@ export const artworks = [
   },
   {
     "id": "ann-736813651080765",
+    "number": 27,
     "title": "Pelican Landing",
     "priceCents": 20000,
     "currency": "AUD",
@@ -78,6 +83,7 @@ export const artworks = [
   },
   {
     "id": "ann-618568679571930",
+    "number": 28,
     "title": "Ghost Town",
     "priceCents": 22500,
     "currency": "AUD",
@@ -109,6 +115,7 @@ export const artworks = [
   },
   {
     "id": "ann-275778083850993",
+    "number": 29,
     "title": "Fantasy Horses, Black and White",
     "priceCents": 25000,
     "currency": "AUD",
@@ -128,6 +135,7 @@ export const artworks = [
   },
   {
     "id": "ann-274886207273514",
+    "number": 30,
     "title": "Draught Horses and Beer Barrels",
     "priceCents": 25000,
     "currency": "AUD",
@@ -147,6 +155,7 @@ export const artworks = [
   },
   {
     "id": "ann-142961253799344",
+    "number": 31,
     "title": "African Wild Dog",
     "priceCents": 25000,
     "currency": "AUD",
@@ -166,6 +175,7 @@ export const artworks = [
   },
   {
     "id": "ann-141915083903961",
+    "number": 32,
     "title": "Mare and Foal",
     "priceCents": 20000,
     "currency": "AUD",
@@ -185,6 +195,7 @@ export const artworks = [
   },
   {
     "id": "ann-133772691384867",
+    "number": 33,
     "title": "Little Ace",
     "priceCents": 15000,
     "currency": "AUD",
@@ -210,6 +221,7 @@ export const artworks = [
   },
   {
     "id": "ann-132644071497729",
+    "number": 34,
     "title": "Wild Cat in the Reeds",
     "priceCents": 22500,
     "currency": "AUD",
@@ -235,6 +247,7 @@ export const artworks = [
   },
   {
     "id": "ann-132640404831429",
+    "number": 35,
     "title": "Jaguar Fishing",
     "priceCents": 22500,
     "currency": "AUD",
@@ -260,6 +273,7 @@ export const artworks = [
   },
   {
     "id": "ann-132170828211720",
+    "number": 36,
     "title": "The Old Holden Ute",
     "priceCents": 22500,
     "currency": "AUD",
@@ -279,6 +293,7 @@ export const artworks = [
   },
   {
     "id": "ann-130749738353829",
+    "number": 37,
     "title": "Country Scene",
     "priceCents": 25000,
     "currency": "AUD",
@@ -298,6 +313,7 @@ export const artworks = [
   },
   {
     "id": "ann-130748481687288",
+    "number": 38,
     "title": "Salamander",
     "priceCents": 17500,
     "currency": "AUD",
@@ -317,6 +333,7 @@ export const artworks = [
   },
   {
     "id": "ann-130747855020684",
+    "number": 39,
     "title": "Jazz Groove",
     "priceCents": 22500,
     "currency": "AUD",
@@ -336,6 +353,7 @@ export const artworks = [
   },
   {
     "id": "ann-130745851687551",
+    "number": 40,
     "title": "Beach Fun Time",
     "priceCents": 20000,
     "currency": "AUD",
@@ -355,6 +373,7 @@ export const artworks = [
   },
   {
     "id": "ann-130744718354331",
+    "number": 41,
     "title": "Pumicestone Passage",
     "priceCents": 22500,
     "currency": "AUD",
@@ -374,6 +393,7 @@ export const artworks = [
   },
   {
     "id": "ann-130741611687975",
+    "number": 42,
     "title": "Hidden Creatures",
     "priceCents": 22500,
     "currency": "AUD",
@@ -393,6 +413,7 @@ export const artworks = [
   },
   {
     "id": "ann-130659065029563",
+    "number": 43,
     "title": "Rounding up the Brumbies",
     "priceCents": 20000,
     "currency": "AUD",
@@ -412,6 +433,7 @@ export const artworks = [
   },
   {
     "id": "ann-130607308368072",
+    "number": 44,
     "title": "Cool and Relaxing Waves",
     "priceCents": 20000,
     "currency": "AUD",
@@ -431,6 +453,7 @@ export const artworks = [
   },
   {
     "id": "ann-130268275068642",
+    "number": 45,
     "title": "Dreaming Time",
     "priceCents": 22500,
     "currency": "AUD",
@@ -450,6 +473,7 @@ export const artworks = [
   },
   {
     "id": "ann-130267361735400",
+    "number": 46,
     "title": "Beautiful Reflections",
     "priceCents": 22500,
     "currency": "AUD",
@@ -469,6 +493,7 @@ export const artworks = [
   },
   {
     "id": "ann-130266885068781",
+    "number": 47,
     "title": "Reflections in Green",
     "priceCents": 15000,
     "currency": "AUD",
@@ -488,6 +513,7 @@ export const artworks = [
   },
   {
     "id": "ann-130266355068834",
+    "number": 48,
     "title": "Reflections in Blue",
     "priceCents": 15000,
     "currency": "AUD",
@@ -507,6 +533,7 @@ export const artworks = [
   },
   {
     "id": "ann-130239481738188",
+    "number": 49,
     "title": "The Old Country Garage",
     "priceCents": 22500,
     "currency": "AUD",
@@ -526,6 +553,7 @@ export const artworks = [
   },
   {
     "id": "ann-130233345072135",
+    "number": 50,
     "title": "Wild and Free",
     "priceCents": 20000,
     "currency": "AUD",
@@ -545,6 +573,7 @@ export const artworks = [
   },
   {
     "id": "ann-130232831738853",
+    "number": 51,
     "title": "Aussie Native Flowers",
     "priceCents": 10000,
     "currency": "AUD",
@@ -564,6 +593,7 @@ export const artworks = [
   },
   {
     "id": "ann-130231781738958",
+    "number": 52,
     "title": "Animal Mash",
     "priceCents": 22500,
     "currency": "AUD",
@@ -583,6 +613,7 @@ export const artworks = [
   },
   {
     "id": "ann-130229581739178",
+    "number": 53,
     "title": "White Bird",
     "priceCents": 12500,
     "currency": "AUD",
@@ -602,6 +633,7 @@ export const artworks = [
   },
   {
     "id": "ann-130227828406020",
+    "number": 54,
     "title": "City by Night",
     "priceCents": 25000,
     "currency": "AUD",
@@ -621,6 +653,7 @@ export const artworks = [
   },
   {
     "id": "ann-130225231739613",
+    "number": 55,
     "title": "Wild Surf",
     "priceCents": 15000,
     "currency": "AUD",
@@ -640,6 +673,7 @@ export const artworks = [
   },
   {
     "id": "ann-130199925075477",
+    "number": 56,
     "title": "Enamel Fish",
     "priceCents": 12500,
     "currency": "AUD",
@@ -659,6 +693,7 @@ export const artworks = [
   },
   {
     "id": "ann-129686181793518",
+    "number": 57,
     "title": "Ellie",
     "priceCents": 17500,
     "currency": "AUD",
@@ -678,6 +713,7 @@ export const artworks = [
   },
   {
     "id": "ann-129350115160458",
+    "number": 58,
     "title": "Lion's Roar",
     "priceCents": 22500,
     "currency": "AUD",
@@ -697,6 +733,7 @@ export const artworks = [
   },
   {
     "id": "ann-127394872022649",
+    "number": 59,
     "title": "Horse in Black and White",
     "priceCents": 17500,
     "currency": "AUD",
@@ -716,6 +753,7 @@ export const artworks = [
   },
   {
     "id": "ann-105021430926660",
+    "number": 60,
     "title": "Sunset Surf",
     "priceCents": 20000,
     "currency": "AUD",

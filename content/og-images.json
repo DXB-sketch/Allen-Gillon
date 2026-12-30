@@ -18,6 +18,12 @@
       "height": 630,
       "alt": "Albums. Play/download plus original songs"
     },
+    "/biography": {
+      "url": "/og/main/biography.jpg",
+      "width": 1200,
+      "height": 630,
+      "alt": "Duet. Ann and Allen Gillon, a life in music since 1967"
+    },
     "/reviews": {
       "url": "/og/main/reviews.jpg",
       "width": 1200,
@@ -79,12 +85,6 @@
       "width": 1200,
       "height": 630,
       "alt": "Kids Books 4 U. Stories, plays and textbooks by Allen Gillon"
-    },
-    "/biography": {
-      "url": "/og/other/biography.jpg",
-      "width": 1200,
-      "height": 630,
-      "alt": "Timeless Duo. Ann and Allen Gillon, a life in music since 1967"
     },
     "/books": {
       "url": "/og/other/books.jpg",

@@ -11,8 +11,8 @@ const legal = JSON.parse(readFileSync(new URL("../content/legal.config.json", im
 const LEGAL_PATHS = ["/privacy", "/terms", "/accessibility"];
 
 const ROUTES = {
-  main: ["/", "/hire", "/music", "/reviews", "/shows", "/comments", ...(legal.published ? LEGAL_PATHS : [])],
-  other: ["/", "/biography", "/books", "/comments"],
+  main: ["/", "/hire", "/music", "/reviews", "/shows", "/biography", "/comments", ...(legal.published ? LEGAL_PATHS : [])],
+  other: ["/", "/books", "/comments"],
   art: ["/", "/anns-art/ann-426502619623139", "/delivery", "/comments"],
 };
 
@@ -119,7 +119,7 @@ for (const [site, base] of Object.entries(HOSTS)) {
 
 test.describe("media and the now-playing bar", () => {
   test("the self-hosted Timeless videos have posters and English captions", async ({ page, request }) => {
-    await page.goto(`${HOSTS.other}/biography`);
+    await page.goto(`${HOSTS.main}/biography`);
     const videos = page.locator("#timeless-duo video");
     await expect(videos).toHaveCount(2);
     for (const video of await videos.all()) {

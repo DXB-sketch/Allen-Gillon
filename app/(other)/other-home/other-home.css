@@ -54,20 +54,6 @@
 .doorway-frame .doorway-object img{position:absolute;inset:14%;width:72%;height:72%;object-fit:cover;object-position:50% 50%;}
 .frame-drawing{position:absolute;inset:0;width:100%;height:100%;}
 
-/* A 1968 photo in an album mount, held by four photo corners. */
-.doorway-photo .doorway-object{padding:clamp(14px,2vw,26px) clamp(14px,2vw,26px) 0;border:2px solid var(--ink);
-  transform:rotate(-1.5deg);transform-origin:left bottom;}
-.photo-print{position:relative;display:block;}
-.photo-print img{width:100%;height:auto;}
-.corner{position:absolute;width:clamp(26px,2.6vw,38px);height:auto;}
-.corner-tl{top:-8px;left:-8px;}
-.corner-tr{top:-8px;right:-8px;transform:rotate(90deg);}
-.corner-br{bottom:-8px;right:-8px;transform:rotate(180deg);}
-.corner-bl{bottom:-8px;left:-8px;transform:rotate(270deg);}
-/* A pencilled note on the mount, in the body face (Dynalight is kept for
-   titles with the overprint). */
-.photo-caption{display:block;padding:6px 0 8px;font-style:italic;font-size:1.15rem;line-height:1.2;color:var(--soft);text-align:right;}
-
 /* The drawings under the objects. */
 .doorway-shelf{width:calc(100% + 32px);height:auto;margin:0 -16px;}
 .sideboard-drawing{display:none;}
@@ -88,16 +74,14 @@
   .doorway-book .doorway-object{width:100%;}
   .doorway-frame .doorway-object{width:62%;margin-left:12%;}
   .doorway-frame .doorway-shelf{width:74%;margin:0 0 0 6%;}
-  .doorway-photo .doorway-object{width:84%;margin-left:4%;}
-  .doorway-photo .doorway-shelf{width:92%;margin:0;}
   .doorway-book .doorway-shelf{width:100%;margin:0;}
 }
 
-/* Wide: the three objects share one long sideboard. Each doorway spans two
+/* Wide: the two objects share one long sideboard. Each doorway spans two
    shared rows (subgrid): the labels sit on one row across the top, and the
    objects stand on the sideboard's top edge below them. */
 @media (min-width:820px){
-  .doorways{grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.1fr);grid-template-rows:auto auto;
+  .doorways{grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr);grid-template-rows:auto auto;
     column-gap:clamp(32px,5vw,96px);row-gap:clamp(20px,2.4vw,36px);}
   .doorway{display:grid;grid-row:span 2;grid-template-rows:subgrid;}
   .doorway-label{grid-row:1;align-self:end;margin-bottom:0;}

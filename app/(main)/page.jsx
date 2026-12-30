@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Headstock from "../../components/illustrations/Headstock";
 import Record from "../../components/illustrations/Record";
+import MusicMic from "../../components/illustrations/MusicMic";
 import HomeUmbrella from "../../components/illustrations/HomeUmbrella";
 import HomeStar from "../../components/illustrations/HomeStar";
 import HeroPhotos from "../../components/HeroPhotos";
@@ -97,6 +98,10 @@ export default function Page() {
             <Record className="door-art door-art--record" draw delay={150} />
             <span className="door-word">Albums</span>
             <span className="door-line">Play/download plus original songs</span>
+          </Link>
+          <Link prefetch={false} className="door" href="/biography">
+            <MusicMic className="door-art door-art--mic" draw delay={300} />
+            <span className="door-word">Duet</span>
           </Link>
         </div>
       </nav>

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-// W5 Home (allengillon.com/): the hero LCP image, two doorways, the venue
+// W5 Home (allengillon.com/): the hero LCP image, three doorways, the venue
 // handbill, one pull-quote, and accessibility.
 
 const port = Number(process.env.SITE_DEV_PORT || 3001);
@@ -93,15 +93,17 @@ test.describe("main home", () => {
     await expect(page.locator(".home-quote-mark")).toHaveAttribute("aria-hidden", "true");
   });
 
-  test("two doorways, each one link with a drawing", async ({ page }) => {
+  test("three doorways, each one link with a drawing", async ({ page }) => {
     await page.goto(HOME, { waitUntil: "load" });
     const doors = page.locator(".home-doors a.door");
-    await expect(doors).toHaveCount(2);
+    await expect(doors).toHaveCount(3);
     await expect(doors.nth(0)).toHaveAttribute("href", "/hire");
     await expect(doors.nth(1)).toHaveAttribute("href", "/music");
     await expect(doors.nth(0).locator(".door-word")).toHaveText("Bookings");
     await expect(doors.nth(1).locator(".door-word")).toHaveText("Albums");
-    for (const i of [0, 1]) {
+    await expect(doors.nth(2)).toHaveAttribute("href", "/biography");
+    await expect(doors.nth(2)).toHaveText("Duet");
+    for (const i of [0, 1, 2]) {
       await expect(doors.nth(i).locator('svg.two-ink[aria-hidden="true"]')).toHaveCount(1);
       await expect(doors.nth(i).locator("a")).toHaveCount(0);
     }

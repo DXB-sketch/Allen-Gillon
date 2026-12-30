@@ -98,29 +98,27 @@ test.describe("/comments", () => {
 });
 
 test.describe("other-site home: the sideboard", () => {
-  test("three art-led doorways, each a single link with one object", async ({ page }) => {
+  test("two art-led doorways, each a single link with one object", async ({ page }) => {
     await page.goto(`${OTHER}/`);
     const doorways = page.locator(".doorways > a");
-    await expect(doorways).toHaveCount(3);
-    for (let i = 0; i < 3; i++) {
+    await expect(doorways).toHaveCount(2);
+    for (let i = 0; i < 2; i++) {
       const d = doorways.nth(i);
       await expect(d.locator("a")).toHaveCount(0);
       await expect(d.locator(".doorway-object img").first()).toBeVisible();
     }
     await expect(doorways.nth(0).locator("img[src*='little-ray/p001']")).toHaveCount(1);
     await expect(doorways.nth(1).locator(".frame-drawing")).toHaveCount(1);
-    await expect(doorways.nth(2).locator(".corner")).toHaveCount(4);
     // Below-the-fold pictures load lazily; the painting uses a small derivative.
     const painting = doorways.nth(1).locator("img");
     await expect(painting).toHaveAttribute("loading", "lazy");
     await expect(painting).toHaveAttribute("src", /ann-painting-480\.webp$/);
-    await expect(doorways.nth(2).locator("img")).toHaveAttribute("loading", "lazy");
     // Decorative svg stays under the 40KB budget (both ink copies included).
     const svgBytes = await page.$$eval("main svg", (els) => els.reduce((n, el) => n + el.outerHTML.length, 0));
     expect(svgBytes).toBeLessThan(40_000);
   });
 
-  test("wide: the three labels share one row", async ({ page }) => {
+  test("wide: the two labels share one row", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`${OTHER}/`);
     const tops = await page.$$eval(".doorway-label", (els) => els.map((el) => Math.round(el.getBoundingClientRect().bottom)));

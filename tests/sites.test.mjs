@@ -271,6 +271,8 @@ test("comment returnTo is whitelisted per host", () => {
   assert.equal(safeReturnTo("other", "/books#stories"), "/books#stories");
   assert.equal(safeReturnTo("other", "/read/little-ray"), "/read/little-ray");
   assert.equal(safeReturnTo("other", "/music"), "/books");
+  assert.equal(safeReturnTo("main", "/biography"), "/biography");
+  assert.equal(safeReturnTo("other", "/biography"), "/books");
   assert.equal(safeReturnTo("other", "https://evil.example/"), "/books");
   assert.equal(safeReturnTo("main", "//evil.example"), "/shows");
 });

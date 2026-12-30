@@ -1,6 +1,6 @@
 import PurchaseLink from "../PurchaseLink";
 import PaintingViews from "./PaintingViews";
-import { artDetails, artNote, artStatus, paintingAction } from "../../lib/art-catalog.mjs";
+import { artDetails, artNote, artNumber, artStatus, paintingAction } from "../../lib/art-catalog.mjs";
 
 /*
  * One painting, large: its photographs, then the words a buyer needs.
@@ -27,7 +27,7 @@ export default function PaintingDetail({ art, checkoutUrl, Heading = "h2", headi
       <div className="painting-text">
         <Heading id={headingId} className="script painting-title">{art.title}</Heading>
         {details ? <p className="painting-details">{details}</p> : null}
-        <p className="painting-price">{status.label}</p>
+        <p className="painting-price">{artNumber(art)} · {status.label}</p>
         {note ? <p className="painting-note">{note}</p> : null}
         <p className="painting-action">
           {action.kind === "buy"

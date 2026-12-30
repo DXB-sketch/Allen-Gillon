@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-// W5 Timeless (/biography on kidsbooks4u.com).
+// Duet (/biography on allengillon.com).
 const port = Number(process.env.SITE_DEV_PORT || 3001);
-const URL = `http://other.localhost:${port}/biography`;
+const URL = `http://localhost:${port}/biography`;
 
 test("every photo and video renders once, and the sticky aside is gone", async ({ page }) => {
   await page.goto(URL, { waitUntil: "load" });
@@ -14,18 +14,15 @@ test("every photo and video renders once, and the sticky aside is gone", async (
   expect(await page.locator("main .scene video").count()).toBe(1);
 });
 
-test("Timeless Duo, with Ann sits under Today on an ink band, linking back to the main site", async ({ page }) => {
+test("Timeless Duo, with Ann sits under Today on an ink band, linking to the album and bookings", async ({ page }) => {
   await page.goto(URL, { waitUntil: "load" });
   const band = page.locator("#timeless-duo");
   await expect(band).toHaveClass(/\bink\b/);
   expect(await band.evaluate((el) => el.previousElementSibling.id)).toBe("timeless");
   await expect(band.locator("h2")).toHaveText("Timeless Duo, with Ann");
   await expect(band.locator("video")).toHaveCount(2);
-  const cross = band.locator("a[data-cross-site='main']");
-  await expect(cross).toHaveCount(2);
-  for (const href of await cross.evaluateAll((els) => els.map((a) => a.getAttribute("href")))) {
-    expect(href).not.toMatch(/\/\/other\./);
-  }
+  await expect(band.locator('a[href="/music#misty"], a[href="/hire"]')).toHaveCount(2);
+  await expect(page.locator("main h1")).toHaveText("Duet");
 });
 
 test("alt text describes each image instead of repeating its caption", async ({ page }) => {
@@ -145,3 +142,12 @@ for (const width of [375, 1280, 1920]) {
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
   });
 }
+
+test("the music button plays the duet's song, and a video on the page takes over from it", async ({ page }) => {
+  await page.goto(URL, { waitUntil: "load" });
+  const group = page.getByRole("group", { name: "Background music" });
+  await group.getByRole("button", { name: "Play music" }).click();
+  await expect(group.getByRole("button", { name: "Pause music" })).toBeVisible();
+  await page.evaluate(() => document.querySelector("#timeless-duo video").dispatchEvent(new Event("play")));
+  await expect(group.getByRole("button", { name: "Play music" })).toBeVisible({ timeout: 4000 });
+});

@@ -75,7 +75,7 @@
 }
 
 /* ---------- Doorways ----------
-   Two single links, each a drawing and one huge word. The word carries a
+   Three single links, each a drawing and one huge word. The word carries a
    thick red underline at rest, so it reads as a link without hovering; it
    stays well below the name so the L1 keeps the lead. */
 .home-doorways{margin-top:clamp(32px,7vw,112px);}
@@ -87,6 +87,9 @@
 .door-art{grid-row:1 / span 2;align-self:end;height:auto;}
 .door-art--headstock{width:clamp(56px,7vw,130px);}
 .door-art--record{width:clamp(84px,10.5vw,196px);}
+.door-art--mic{width:clamp(48px,6vw,112px);}
+/* Duet has no second line, so its word stands at the foot of the drawing. */
+.door-word:last-child{grid-row:1 / span 2;}
 .door-word{font-size:clamp(2.75rem,5.4vw,5.75rem);line-height:1.1;letter-spacing:-.01em;
   text-decoration:underline;text-decoration-color:var(--red);
   text-decoration-thickness:.06em;text-underline-offset:.14em;}
@@ -95,8 +98,13 @@
 .door:hover .door-word{text-decoration-color:var(--red-deep);}
 .door:hover .door-line{color:var(--red-deep);}
 @media (min-width:820px){
-  /* Two equal tracks with the band's column gap: the same 6 + 6 split. */
-  .home-doors{grid-template-columns:repeat(2,minmax(0,1fr));}
+  /* One row; the words are a little smaller so three fit side by side. */
+  .home-doors{grid-template-columns:repeat(3,auto);justify-content:space-between;row-gap:0;}
+  /* Shared rows, so the three words stand on one line. */
+  .door{grid-row:span 2;grid-template-rows:subgrid;column-gap:clamp(10px,1.2vw,24px);}
+  .door-word:last-child{grid-row:1;}
+  .door-word{font-size:clamp(2.4rem,4.2vw,4.75rem);}
+  .door-art--record{width:clamp(76px,8.4vw,160px);}
 }
 
 /* ---------- Venue handbill ----------

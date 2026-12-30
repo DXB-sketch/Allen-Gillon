@@ -1,3 +1,4 @@
+import Link from "next/link";
 import CrossSiteLink from "../../../components/CrossSiteLink";
 import TimelessCurtain from "../../../components/illustrations/TimelessCurtain";
 import TimelessGibson from "../../../components/illustrations/TimelessGibson";
@@ -8,13 +9,14 @@ import { pageMetadata } from "../../../lib/seo.mjs";
 import { breadcrumbs, jsonLdProps } from "../../../lib/schema.mjs";
 import "./biography.css";
 
-export const metadata = pageMetadata("other", "/biography");
+export const metadata = pageMetadata("main", "/biography");
 
 // timelessGroup() is already in the layout's site graph. No VideoObject: the
 // Steakout video's upload date is unknown.
-const JSON_LD = breadcrumbs([{ name: "Home", url: "/" }, { name: "Timeless Duo" }], "other");
+const JSON_LD = breadcrumbs([{ name: "Home", url: "/" }, { name: "Duet" }], "main");
 
-// Timeless (/biography) on kidsbooks4u.com. The eras are laid out as
+// Duet (/biography): Allen and Ann's story as Timeless Duo, on allengillon.com
+// since December 2026 (Allen asked for the heading "Duet" only). The eras are laid out as
 // scenes: a large Dynalight year in the outer margin, the text at the
 // measure, and photos held by scrapbook corners that bleed off alternating
 // sides. Every photo and the video render once. The Matthew Allen 5 scene
@@ -41,7 +43,7 @@ export default function BiographyPage() {
       <script {...jsonLdProps(JSON_LD)} />
       <header className="pagehead band timeless-head">
         <TimelessCurtain className="bleed" />
-        <h1 className="script">Timeless Duo</h1>
+        <h1 className="script">Duet</h1>
         <p className="plain">Allen met Ann in 1967 while his band, The New Breed, was playing in Parramatta. They have shared a life in music ever since.</p>
       </header>
 
@@ -110,7 +112,7 @@ export default function BiographyPage() {
           <div className="prose">
             <div className="scene-text">
               <h2 id="era-ma5">The Matthew Allen 5</h2>
-              <p>The family moved to the Gold Coast in 1990 when their son Matthew became sick. Matthew, their beautiful fifteen-year-old, died of cancer in February 1991. In his honour the family formed a band called The Matthew Allen 5, later known as the MA 5. Through the nineties this first-class band worked the corporate venues and clubs of the Gold Coast, Brisbane and the Sunshine Coast. <CrossSiteLink site="main" path="/shows">Learn more about the Matthew Allen 5</CrossSiteLink>.</p>
+              <p>The family moved to the Gold Coast in 1990 when their son Matthew became sick. Matthew, their beautiful fifteen-year-old, died of cancer in February 1991. In his honour the family formed a band called The Matthew Allen 5, later known as the MA 5. Through the nineties this first-class band worked the corporate venues and clubs of the Gold Coast, Brisbane and the Sunshine Coast. <Link prefetch={false} href="/shows">Learn more about the Matthew Allen 5</Link>.</p>
             </div>
           </div>
           <figure className="quiet-photo">
@@ -131,7 +133,7 @@ export default function BiographyPage() {
             <p className="scene-year">Today</p>
             <div className="scene-text">
               <h2 id="era-timeless">Timeless Duo</h2>
-              <p>Allen and Ann remain close to their three now-married children. Allen still plays the Trini Lopez Gibson he bought in Parramatta in 1967. Ann sings lead and plays piano. She also paints; you can see <CrossSiteLink site="art" path="/">Ann&rsquo;s art here</CrossSiteLink>. As Timeless Duo, they enjoy playing for diners around Bribie Island. You can <CrossSiteLink site="main" path="/hire">book them here</CrossSiteLink>.</p>
+              <p>Allen and Ann remain close to their three now-married children. Allen still plays the Trini Lopez Gibson he bought in Parramatta in 1967. Ann sings lead and plays piano. She also paints; you can see <CrossSiteLink site="art" path="/">Ann&rsquo;s art here</CrossSiteLink>. As Timeless Duo, they enjoy playing for diners around Bribie Island. You can <Link prefetch={false} href="/hire">book them here</Link>.</p>
               <figure className="scene-video">
                 <video
                   controls
@@ -216,9 +218,9 @@ export default function BiographyPage() {
               <CrossSiteLink site="art" path="/">Ann&rsquo;s Art Room</CrossSiteLink>.
             </p>
             <p>
-              Their album together is <CrossSiteLink site="main" path="/music#misty">Misty</CrossSiteLink>. To have
+              Their album together is <Link prefetch={false} href="/music#misty">Misty</Link>. To have
               Timeless Duo play your restaurant or event, see{" "}
-              <CrossSiteLink site="main" path="/hire">Contact Allen</CrossSiteLink>.
+              <Link prefetch={false} href="/hire">Contact Allen</Link>.
             </p>
           </div>
           <div className="instrument instrument--mic" data-motion="from-right">

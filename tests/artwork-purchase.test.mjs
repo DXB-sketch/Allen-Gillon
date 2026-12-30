@@ -122,6 +122,13 @@ test("no painting shows the same photograph twice", async () => {
   assert.equal(artworks.find((a) => a.title === "Blue Macaws").images.length, 3);
 });
 
+test("painting numbers: Blue Macaws is No. 25, then in wall order, each used once", () => {
+  assert.equal(artworks[0].title, "Blue Macaws");
+  assert.equal(artworks[0].number, 25);
+  assert.equal(new Set(artworks.map((a) => a.number)).size, artworks.length);
+  assert.ok(artworks.every((a) => Number.isInteger(a.number)));
+});
+
 test("wall labels: the price, or Sold", () => {
   const labels = Object.fromEntries(artworks.map((art) => [art.title, artStatus(art).label]));
   assert.equal(labels["Blue Macaws"], "A$225");

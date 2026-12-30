@@ -7,8 +7,8 @@ import { artworks } from "../content/artworks.mjs";
 const root = new URL("../", import.meta.url);
 const books = JSON.parse(readFileSync(new URL("content/books.config.json", root), "utf8"));
 
-const MAIN_ROUTES = ["/", "/hire", "/music", "/reviews", "/shows", "/privacy", "/terms", "/accessibility"];
-const OTHER_ROUTES = ["/", "/biography", "/books"];
+const MAIN_ROUTES = ["/", "/hire", "/music", "/biography", "/reviews", "/shows", "/privacy", "/terms", "/accessibility"];
+const OTHER_ROUTES = ["/", "/books"];
 const ART_ROUTES = ["/", "/delivery"];
 
 test("every page, painting, album and book has a 1200x630 OG image on disk", () => {

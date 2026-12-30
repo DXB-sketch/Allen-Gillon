@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-/* Background music on the main site's home page, as Allen asked: "One Day
+/* Background music on the main site's home and Duet pages, as Allen asked.
+   On Duet (/biography) it is Ann and Allen's "Misty" (Misty, track 8).
+   On the home page: "One Day
    I'll Fly Away" (That's The Time, track 11) plays softly from where the
    higher notes come in and runs on to the song's own ending.
 
@@ -12,12 +14,14 @@ import { usePathname } from "next/navigation";
      key press anywhere.
    - The page reader can still read over it: the music drops lower while the
      reader speaks and fades back up when the reader stops or finishes.
-   - Playing an album track (the shared player) fades it out straight away.
+   - Playing an album track (the shared player) or a video on the page fades
+     it out straight away.
    - The Pause/Play music button is the WCAG 1.4.2 control for audio that
      starts by itself. Pausing is remembered on this device, so the music
      does not start again on the next visit until Play music is pressed.
 
-   SRC is a prepared copy of the track (made with ffmpeg from the album
+   SOURCES are prepared copies (Misty the same way, from its start). The home
+   one is a prepared copy of the track (made with ffmpeg from the album
    file): it starts at 0:26, where the higher notes come in, is 12 dB
    quieter and fades in over 3 s. So there is no seek on start, and the
    music is soft even where audio.volume is ignored (iPhone and iPad).
@@ -25,7 +29,10 @@ import { usePathname } from "next/navigation";
    routed element twice, slightly apart, which sounded like two pieces at
    once. Only one copy ever plays (`current` below). */
 
-const SRC = "/audio/home/one-day-i-ll-fly-away-from-26s.mp3";
+const SOURCES = {
+  "/": "/audio/home/one-day-i-ll-fly-away-from-26s.mp3",
+  "/biography": "/audio/home/misty-duet.mp3",
+};
 const VOLUME = 1; // the file itself is already soft
 const UNDER_READER = 0.4; // while the page reader speaks
 const FADE_IN = 3;
@@ -55,18 +62,18 @@ function remember(off) {
   }
 }
 
-/* True while any other <audio> on the page (the album player) is playing. */
+/* True while any other <audio> (the album player) or <video> is playing. */
 function otherAudioPlaying(own) {
-  return [...document.querySelectorAll("audio")].some((el) => el !== own && !el.paused && !el.ended);
+  return [...document.querySelectorAll("audio, video")].some((el) => el !== own && !el.paused && !el.ended);
 }
 
 export default function HomeMusic({ site }) {
   const pathname = usePathname();
-  const onHome = site === "main" && pathname === "/";
-  return onHome ? <Music /> : null;
+  const src = site === "main" ? SOURCES[pathname] : undefined;
+  return src ? <Music key={src} src={src} /> : null;
 }
 
-function Music() {
+function Music({ src }) {
   const [playing, setPlaying] = useState(false);
   const button = useRef(null);
   const sound = useRef(null);
@@ -75,7 +82,7 @@ function Music() {
     current?.stop();
     const audio = new Audio();
     audio.preload = "auto";
-    audio.src = SRC;
+    audio.src = src;
     let fadeTimer = 0;
     let disposed = false;
     let readerActive = false;
@@ -180,6 +187,13 @@ function Music() {
       readerActive = false;
       if (!audio.paused) fadeTo(VOLUME, FADE_IN);
     };
+    // "play" does not bubble, so listen on the way down.
+    const onVideoPlay = (event) => {
+      if (!(event.target instanceof HTMLVideoElement)) return;
+      removeGestureListeners();
+      fadeOutAndPause(1);
+    };
+    document.addEventListener("play", onVideoPlay, true);
     window.addEventListener(PLAYBACK_EVENT, onPlayback);
     window.addEventListener(READER_STOP_EVENT, onReaderStop);
 
@@ -187,6 +201,7 @@ function Music() {
       disposed = true;
       clearTimeout(fadeTimer);
       removeGestureListeners();
+      document.removeEventListener("play", onVideoPlay, true);
       window.removeEventListener(PLAYBACK_EVENT, onPlayback);
       window.removeEventListener(READER_STOP_EVENT, onReaderStop);
       audio.removeEventListener("ended", onEnded);
@@ -207,7 +222,7 @@ function Music() {
     }
 
     return stop;
-  }, []);
+  }, [src]);
 
   return (
     <div className="page-reader home-music" role="group" aria-label="Background music">

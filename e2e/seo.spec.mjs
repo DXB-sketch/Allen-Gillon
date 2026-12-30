@@ -26,19 +26,19 @@ const ORIGIN = { main: "https://allengillon.com", other: "https://kidsbooks4u.co
 const SITE_NAME = { main: "Allen Gillon", other: "Kids Books 4 U", art: "Ann's Art Room" };
 // axe runs on every page this wiring touched (one painting page stands for all).
 const SAMPLE = {
-  main: ["/", "/hire", "/music", "/reviews", "/shows", "/comments"],
-  other: ["/", "/biography", "/books", "/comments"],
+  main: ["/", "/hire", "/music", "/reviews", "/shows", "/biography", "/comments"],
+  other: ["/", "/books", "/comments"],
   art: ["/", `/anns-art/${artworks[0].id}`, "/delivery", "/comments"],
 };
 
 const TEXT_SECTIONS = ["childrens", "teaching"];
 const ROUTES = {
   main: [
-    "/", "/hire", "/music", "/reviews", "/shows", "/comments",
+    "/", "/hire", "/music", "/reviews", "/shows", "/biography", "/comments",
     ...(legalConfig.published === true ? ["/privacy", "/terms", "/accessibility"] : []),
   ],
   other: [
-    "/", "/biography", "/books", "/comments",
+    "/", "/books", "/comments",
     ...bookIndex.map((b) => `/read/${b.slug}`),
     ...bookIndex.filter((b) => TEXT_SECTIONS.includes(b.section)).map((b) => `/read/${b.slug}/text`),
   ],
@@ -149,7 +149,6 @@ for (const [site, base] of Object.entries(HOSTS)) {
             expect((await request.get(`${base}/read/${b.slug}/text`)).status()).toBe(404);
           }
         }
-        expect(types(await nodes("/biography"))).toContain("BreadcrumbList");
         expect(types(await nodes("/"))).not.toContain("BreadcrumbList");
       } else {
         expect(types(await nodes("/delivery"))).toContain("BreadcrumbList");

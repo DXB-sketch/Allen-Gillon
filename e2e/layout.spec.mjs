@@ -24,12 +24,12 @@ const ROUTES = {
     "/": [".home-hero > h1", ".home-photos, .home-doors"],
     "/hire": [".pagehead > h1", ".book-band > h2, .book-band .phones", ".offer, .hire-offers .gx-hero"],
     "/music": [".pagehead > h1", ".albums"],
+    "/biography": [".pagehead > h1", ".bio .prose, .bio aside"],
     "/reviews": [".reviewsHead > h1", ".featuredReview"],
     "/shows": [".pagehead > h1", ".show-list, .show-photo"],
   },
   other: {
     "/": [".sideboard-head", ".doorways"],
-    "/biography": [".pagehead > h1", ".bio .prose, .bio aside"],
     "/books": [".writing-head > h1", ".audiobook-list"],
     "/read/little-ray": [".pagehead > h1", ".read-reader"],
     "/read/melting-pot": [".pagehead > h1", ".read-reader"],

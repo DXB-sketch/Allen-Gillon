@@ -16,8 +16,8 @@ const OTHER = `http://other.localhost:${port}`;
 const BUDGET = 150 * 1024;
 
 const routes = [
-  ...["/", "/hire", "/music", "/reviews", "/shows", "/comments"].map((r) => [MAIN, r]),
-  ...["/", "/biography", "/books", "/anns-art", "/anns-art/ann-426502619623139", "/delivery"].map((r) => [OTHER, r]),
+  ...["/", "/hire", "/music", "/reviews", "/shows", "/biography", "/comments"].map((r) => [MAIN, r]),
+  ...["/", "/books", "/anns-art", "/anns-art/ann-426502619623139", "/delivery"].map((r) => [OTHER, r]),
   [OTHER, "/read/little-ray"],
   [OTHER, "/read/melting-pot"],
   [OTHER, "/read/practice-in-communication-book-1"],

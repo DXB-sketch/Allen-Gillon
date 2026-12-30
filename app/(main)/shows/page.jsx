@@ -1,5 +1,5 @@
 import SectionComment from "../../../components/SectionComment";
-import CrossSiteLink from "../../../components/CrossSiteLink";
+import Link from "next/link";
 import ShowSetlist from "../../../components/ShowSetlist";
 import { pageMetadata } from "../../../lib/seo.mjs";
 import { breadcrumbs, jsonLdProps } from "../../../lib/schema.mjs";
@@ -41,7 +41,7 @@ export default function ShowsPage() {
             Write a comment
           </SectionComment>
           <p className="show-back">
-            <CrossSiteLink site="other" path="/biography">&larr; Back to the story</CrossSiteLink>
+            <Link prefetch={false} href="/biography">&larr; Back to the story</Link>
           </p>
         </div>
         <figure className="show-photo">

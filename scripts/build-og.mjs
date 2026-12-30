@@ -5,7 +5,7 @@
 // Output:
 //   public/og/main/<route-slug>.jpg          one per main page (home, hire, music, ...)
 //   public/og/main/music/<album>.jpg         one per album, from its own cover
-//   public/og/other/<route-slug>.jpg         one per kidsbooks4u.com page (home, biography, books)
+//   public/og/other/<route-slug>.jpg         one per kidsbooks4u.com page (home, books)
 //   public/og/art/<route-slug>.jpg           one per annsartroom.com page (home, delivery)
 //   public/og/art/anns-art/<id>.jpg          one per painting, from its own photograph
 //   public/og/other/read/<slug>.jpg          one per story, play and textbook, from its cover page
@@ -51,6 +51,7 @@ const MAIN_PAGES = [
   { route: "/", slug: "home", title: "Allen Gillon", subtitle: "Guitarist on Bribie Island" },
   { route: "/hire", slug: "hire", title: "Book a guitarist", subtitle: "Bribie Island, Moreton Bay, Brisbane and the Sunshine Coast" },
   { route: "/music", slug: "music", title: "Albums", subtitle: "Play/download plus original songs" },
+  { route: "/biography", slug: "biography", title: "Duet", subtitle: "Ann and Allen Gillon, a life in music since 1967" },
   { route: "/reviews", slug: "reviews", title: "Reviews", subtitle: "What listeners say about Allen Gillon" },
   { route: "/shows", slug: "shows", title: "Shows", subtitle: "Allen Gillon on stage, then and now" },
   { route: "/privacy", slug: "privacy", title: "Privacy", subtitle: "How allengillon.com handles your details" },
@@ -60,7 +61,6 @@ const MAIN_PAGES = [
 
 const OTHER_PAGES = [
   { route: "/", slug: "home", title: "Kids Books 4 U", subtitle: "Stories, plays and textbooks by Allen Gillon" },
-  { route: "/biography", slug: "biography", title: "Timeless Duo", subtitle: "Ann and Allen Gillon, a life in music since 1967" },
   { route: "/books", slug: "books", title: "Stories", subtitle: "Stories, plays and textbooks by Allen Gillon" },
 ];
 

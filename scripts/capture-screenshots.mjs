@@ -23,7 +23,7 @@ export const SHOTS = [
   { host: "main", path: "/comments", name: "comments" },
   { host: "main", path: "/no-such-page", name: "not-found" },
   { host: "other", path: "/", name: "other-home" },
-  { host: "other", path: "/biography", name: "biography" },
+  { host: "main", path: "/biography", name: "biography" },
   { host: "other", path: "/books", name: "books" },
   { host: "other", path: "/read/little-ray", name: "read_little-ray" },
   { host: "other", path: "/read/melting-pot", name: "read_melting-pot" },

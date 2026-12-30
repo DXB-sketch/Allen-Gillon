@@ -254,6 +254,7 @@ test("sitemaps list only each host's own indexable pages", () => {
     "https://allengillon.com/",
     "https://allengillon.com/hire",
     "https://allengillon.com/music",
+    "https://allengillon.com/biography",
     "https://allengillon.com/reviews",
     "https://allengillon.com/shows",
   ]);
@@ -272,14 +273,14 @@ test("sitemaps list only each host's own indexable pages", () => {
 
 test("the other and art sitemaps have every book, text route and painting", () => {
   const urls = new Set(sitemapEntries("other").map((e) => e.url));
-  for (const path of ["/", "/biography", "/books"]) {
+  for (const path of ["/", "/books"]) {
     assert.ok(urls.has(`https://kidsbooks4u.com${path}`), path);
   }
   for (const b of BOOKS) {
     assert.ok(urls.has(`https://kidsbooks4u.com/read/${b.slug}`), b.slug);
     assert.equal(urls.has(`https://kidsbooks4u.com/read/${b.slug}/text`), b.section !== "plays", `${b.slug}/text`);
   }
-  assert.equal(urls.size, 3 + BOOKS.length + BOOKS.filter((b) => b.section !== "plays").length);
+  assert.equal(urls.size, 2 + BOOKS.length + BOOKS.filter((b) => b.section !== "plays").length);
   const art = new Set(sitemapEntries("art").map((e) => e.url));
   for (const path of ["/", "/delivery", ...artworks.map((a) => `/anns-art/${a.id}`)]) assert.ok(art.has(`https://annsartroom.com${path}`), path);
   assert.equal(art.size, 2 + artworks.length);

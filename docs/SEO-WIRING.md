@@ -19,8 +19,9 @@ the orchestrator makes the changes below. Each one is small.
   has no description rather than a copy of the home page's one.
 - **Site-wide JSON-LD.** Each group layout renders `siteGraph(site)` from
   `lib/schema.mjs` once, just before `SiteChrome`:
-  - main: WebSite, Person (Allen) and Service (bookings)
-  - other: WebSite, Person (Allen), Person (Ann) and MusicGroup (Timeless)
+  - main: WebSite, Person (Allen), Person (Ann), MusicGroup (Timeless) and Service (bookings)
+  - other: WebSite and Person (Allen)
+  - art: WebSite, Person (Ann) and Person (Allen)
 
   Pages must not render these again.
 - **robots.txt and sitemap.xml.** `app/robots.txt/route.js` and
@@ -112,7 +113,7 @@ export const metadata = pageMetadata("main", "/hire");
 | `app/(main)/terms/page.jsx` (W7) | `export const metadata = pageMetadata("main", "/terms");` |
 | `app/(main)/accessibility/page.jsx` (W7) | `export const metadata = pageMetadata("main", "/accessibility");` |
 | `app/(other)/other-home/page.jsx` | `export const metadata = pageMetadata("other", "/");` (delete the local CANONICAL constant and the metadata block; the helper clears metadataBase itself) |
-| `app/(other)/biography/page.jsx` | `export const metadata = pageMetadata("other", "/biography");` |
+| `app/(main)/biography/page.jsx` | `export const metadata = pageMetadata("main", "/biography");` |
 | `app/(other)/books/page.jsx` | `export const metadata = pageMetadata("other", "/books");` |
 | `app/(art)/anns-art/page.jsx` | `export const metadata = pageMetadata("art", "/");` |
 | `app/(art)/delivery/page.jsx` | `export const metadata = pageMetadata("art", "/delivery");` (this also gives /delivery its description) |
@@ -157,7 +158,7 @@ Never add Review, AggregateRating, FAQPage or Event types.
 | main `/shows` | `breadcrumbs([{ name: "Home", url: "/" }, { name: "Shows" }], "main")` |
 | main `/privacy`, `/terms`, `/accessibility` | `breadcrumbs([...], "main")` |
 | other `/` | none beyond the layout graph |
-| other `/biography` | `breadcrumbs([{ name: "Home", url: "/" }, { name: "Timeless" }], "other")`. `timelessGroup()` is already in the layout graph. |
+| main `/biography` | `breadcrumbs([{ name: "Home", url: "/" }, { name: "Duet" }], "main")`. `timelessGroup()` is already in the layout graph. |
 | other `/books` | `collectionPage(books.map(b => ({ url: `/read/${b.slug}`, name: b.title, image: `/books/${b.slug}/p001.webp` })), { url: "/books", name: "Stories, plays and textbooks", site: "other" })` |
 | other `/read/[slug]` | `[book({ ...entry, cover: `/books/${slug}/p001.webp`, audio }), breadcrumbs([{ name: "Home", url: "/" }, { name: "Stories", url: "/books" }, { name: entry.title }], "other")]`. This replaces the hand-built `jsonLd` object now in the page. For audio, stories pass `{ src: storyAudio[slug] }`; plays with a recording pass `{ src: "/audio/school-play-previews/<slug>.mp3", preview: true }`. Pass `downloadUrl` for stories and textbooks only. |
 | other `/read/[slug]/text` | `breadcrumbs([..., { name: entry.title, url: `/read/${slug}` }, { name: "Text" }], "other")` |

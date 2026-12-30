@@ -17,7 +17,7 @@ export default function SiteChrome({ site, children }) {
   return (
     <div className="site" data-site={site}>
       <SiteMast site={site} />
-      {/* The page reader, plus the music button on the main home page. */}
+      {/* The page reader, plus the music button on the main home and Duet pages. */}
       <div className="reader-bar">
         <PageReader />
         <HomeMusic site={site} />

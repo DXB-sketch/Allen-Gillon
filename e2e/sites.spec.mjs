@@ -36,13 +36,12 @@ test.describe("other.localhost", () => {
     expect(await page.evaluate(() => window.__noReload)).toBe(true);
   });
 
-  test("the sideboard has three doorways and a link back to the main site", async ({ page }) => {
+  test("the sideboard has two doorways and a link back to the main site", async ({ page }) => {
     await page.goto(`${OTHER}/`);
     const doorways = page.locator(".doorways > a");
-    await expect(doorways).toHaveCount(3);
+    await expect(doorways).toHaveCount(2);
     await expect(doorways.nth(0)).toHaveAttribute("href", "/books");
     await expect(doorways.nth(1)).toHaveAttribute("href", `${ART}/`);
-    await expect(doorways.nth(2)).toHaveAttribute("href", "/biography");
     // Cross-site links point at the local counterpart after hydration.
     await expect(page.locator(".sideboard-back a")).toHaveAttribute("href", `${MAIN}/`);
     // The whole page is marked as the other site, not only the chrome wrapper.

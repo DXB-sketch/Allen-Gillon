@@ -6,7 +6,7 @@ import ArtRail from "../illustrations/ArtRail";
 import ArtSkirting from "../illustrations/ArtSkirting";
 import ArtWire from "../illustrations/ArtWire";
 import ArtArrow from "../illustrations/ArtArrow";
-import { ART_HALL_CLASS, ROOMS, artHallAllowed, artStatus, artRatio, inRoom } from "../../lib/art-catalog.mjs";
+import { ART_HALL_CLASS, ROOMS, artDetails, artHallAllowed, artNumber, artStatus, artRatio, inRoom } from "../../lib/art-catalog.mjs";
 
 /*
  * Ann's paintings on /anns-art.
@@ -335,8 +335,8 @@ export default function ArtWall({ artworks, checkoutLinks }) {
                     />
                   </span>
                   <span className="work-label">
-                    <span className="work-title">{art.title}</span>
-                    {art.medium ? <span className="work-medium">{art.medium}</span> : null}
+                    <span className="work-title">{artNumber(art)} {art.title}</span>
+                    {artDetails(art) ? <span className="work-medium">{artDetails(art)}</span> : null}
                     <span className={`work-price work-price--${status.state}`}>{status.label}</span>
                   </span>
                 </a>

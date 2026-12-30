@@ -345,8 +345,8 @@ test("@id cross-references resolve to defined nodes across both hosts", () => {
 });
 
 test("siteGraph: layout graphs per host", () => {
-  assert.deepEqual(siteGraph("main").map((n) => n["@type"]), ["WebSite", "Person", "Service"]);
-  assert.deepEqual(siteGraph("other").map((n) => n["@type"]), ["WebSite", "Person", "Person", "MusicGroup"]);
+  assert.deepEqual(siteGraph("main").map((n) => n["@type"]), ["WebSite", "Person", "Person", "MusicGroup", "Service"]);
+  assert.deepEqual(siteGraph("other").map((n) => n["@type"]), ["WebSite", "Person"]);
   assert.deepEqual(siteGraph("art").map((n) => n["@type"]), ["WebSite", "Person", "Person"]);
 });
 
@@ -362,7 +362,7 @@ test("jsonLdScript: escapes </script> and friends, graphs arrays", () => {
 
   const graph = JSON.parse(jsonLdScript([...siteGraph("other"), null]));
   assert.equal(graph["@context"], "https://schema.org");
-  assert.equal(graph["@graph"].length, 4);
+  assert.equal(graph["@graph"].length, 2);
   assert.ok(graph["@graph"].every((n) => !("@context" in n)));
 
   const props = jsonLdProps(personAllen());
